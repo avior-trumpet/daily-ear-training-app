@@ -1227,25 +1227,6 @@ header{z-index:10}
    Direction and Timer, two equal halves */
 .soundseg{grid-template-columns:1fr 1fr;margin-top:13px}
 .soundseg button{font-size:16.5px;padding:12px 4px;white-space:nowrap}
-/* Daily Goal: heading together above, like the other cards,
-   and the choice itself is the main thing below it. No meter
-   here — progress already shows in the metric cards above */
-.goalstepper{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:13px}
-.goalcard .timerstep{flex-basis:40px;width:40px;height:40px;
- min-height:40px;font-size:21px}
-.goalinputwrap{display:flex;align-items:center;gap:5px;flex:0 0 auto;
- background:#f6e3c6;border:1px solid #e8cfa6;border-radius:11px;
- padding:5px 12px 5px 7px;box-shadow:inset 0 1px 0 #fff,0 2px 0 #ddc096}
-.goalinputwrap input{width:44px;border:0;background:transparent;padding:2px 0;
- font-family:inherit;font-size:19px;font-weight:800;color:var(--deep);
- text-align:center;outline:none;-moz-appearance:textfield;appearance:textfield}
-.goalinputwrap input::-webkit-outer-spin-button,
-.goalinputwrap input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.goalinputwrap span{font-size:14.5px;font-weight:800;color:#8a6a4a;white-space:nowrap}
-@media (max-width:380px){
- .goalstepper{gap:7px}
- .goalinputwrap input{width:40px}
-}
 .setcard .weak{margin-top:10px}
 .weakrow{display:flex;align-items:center;justify-content:space-between;gap:10px;
  padding:9px 1px;border-top:1px dashed #e6d2ae;font-size:15px}
@@ -3083,6 +3064,194 @@ input::selection,textarea::selection{background:rgba(245,138,42,.35)}
  .dir button.danim[data-dir="together"] .dhalf{animation:none}
  .autopop.open{animation:none}
 }
+
+/* ===== 2026-12-27, Avior's next list =====
+   1. Auto next, no more green on the Off / seconds pill: the
+   track is the app's own cream, the chosen seconds are the
+   deep bronze-brown of the knobs with a warm orange ring, and
+   Off, when chosen, is the same shape gone quiet and dim, so
+   on and off read at a glance and nothing foreign sits under
+   the Timer. The Settings copy wears exactly the same colors.
+   2. Opening the choices is a real opening now: the pill of
+   1, 3, 5, 7 springs out from under the seconds button it
+   belongs to, and the four choices pop up one after another.
+   Closing shrinks it back the same way, quickly.
+   3. Daily Goal has no card of its own any more. Your Progress
+   sits first after Daily Routine, and the goal is changed
+   right there: a plus circle above the 0/20 and a minus circle
+   below it, each half overlapping the little card's edge, so
+   the whole card grows only a touch. */
+/* 1. the colors */
+.autolabel i{background:radial-gradient(circle at 35% 30%,#ffc07d,#e86a10 78%);
+ box-shadow:0 0 7px rgba(245,138,42,.75)}
+.autorow.is-off .autolabel{color:#b39a7d}
+.autorow.is-off .autolabel i{background:radial-gradient(circle at 35% 30%,#ffb3a0,#d63a2a 78%);
+ box-shadow:0 0 7px rgba(214,58,42,.65),inset 0 0 0 1px rgba(150,35,22,.35)}
+.mockseg,.autoreplica{border-color:#e0c69e;
+ background:linear-gradient(180deg,#fffdf6,#f6e7cd);
+ box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(200,160,105,.3),
+  0 3px 9px rgba(140,90,40,.12)}
+.mockseg button,.autoreplica button{color:#6d4a2c}
+.mockseg button.sel,.autoreplica button.sel{color:#fff6e6;
+ background:radial-gradient(130% 130% at 30% 0%,#a06a35,#6e4520 58%,#4a2c14);
+ box-shadow:0 2.5px 7px rgba(90,55,25,.5),inset 0 1px 0 rgba(255,236,205,.65),
+  inset 0 -3px 6px rgba(20,10,4,.45),inset 0 0 0 1.5px rgba(245,138,42,.55)}
+.mockseg button.sel.offsel,.autoreplica button.sel.offsel{color:#fffaf0;
+ background:linear-gradient(180deg,#bfa07e,#93765a);
+ box-shadow:0 2px 5px rgba(140,90,40,.4),inset 0 1px 0 rgba(255,255,255,.5),
+  inset 0 -3px 6px rgba(90,60,30,.35)}
+/* 2. the opening: the choices live inside the pill's own box,
+   so they always open right under the seconds button */
+.autosegmain{position:relative}
+.autopop{top:calc(100% + 9px);inset-inline-end:0;z-index:15;
+ box-shadow:0 5px 0 #ddc096,0 18px 34px rgba(90,55,25,.32),inset 0 1px 0 #fff;
+ transform-origin:calc(100% - 30px) -6px}
+[dir="rtl"] .autopop{transform-origin:30px -6px}
+.autopop.open{display:flex;animation:autoPopIn .5s var(--spring) both}
+@keyframes autoPopIn{
+ 0%{opacity:0;transform:translateY(-9px) scale(.5,.55) rotate(-2deg)}
+ 52%{opacity:1;transform:translateY(2.5px) scale(1.045,1.07) rotate(.7deg)}
+ 76%{transform:translateY(-1px) scale(.986,.99) rotate(-.3deg)}
+ 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+.autopop.open .autopopt{animation:autoOptIn .48s var(--spring) both}
+.autopop.open .autopopt:nth-child(1){animation-delay:.03s}
+.autopop.open .autopopt:nth-child(2){animation-delay:.09s}
+.autopop.open .autopopt:nth-child(3){animation-delay:.15s}
+.autopop.open .autopopt:nth-child(4){animation-delay:.21s}
+@keyframes autoOptIn{
+ 0%{opacity:0;transform:translateY(-11px) scale(.55)}
+ 58%{opacity:1;transform:translateY(2px) scale(1.14)}
+ 100%{opacity:1;transform:translateY(0) scale(1)}}
+.autopop.closing{display:flex;animation:autoPopOut .19s ease-in both}
+.autopop.closing .autopopt{animation:none}
+@keyframes autoPopOut{
+ from{opacity:1;transform:translateY(0) scale(1)}
+ to{opacity:0;transform:translateY(-7px) scale(.72,.66)}}
+/* the seconds themselves give a little hop as the choices open */
+#autoBtn span{display:inline-block}
+#autoBtn[aria-expanded="true"] span{animation:autoBtnHop .5s var(--spring)}
+@keyframes autoBtnHop{
+ 0%{transform:translateY(0) scale(1)}
+ 45%{transform:translateY(-3px) scale(1.22)}
+ 100%{transform:translateY(0) scale(1)}}
+/* 3. Your Progress first, goal plus/minus on the goal card */
+.progresscard .stats{margin-top:21px;margin-bottom:9px}
+.stat.goalstat{position:relative}
+.goalstat .timerstep{position:absolute;left:50%;z-index:3;
+ flex:none;width:32px;height:32px;min-height:32px;font-size:19px;
+ transform:translateX(-50%)}
+.goalstat #goalPlus{top:-15px}
+.goalstat #goalMinus{bottom:-15px}
+.goalstat .timerstep:active{transform:translateX(-50%) translateY(2px) scale(.92)}
+.goalstat .timerstep:disabled:active{transform:translateX(-50%)}
+#stGoal.goalpop{animation:iconPop .45s var(--spring)}
+@media (prefers-reduced-motion:reduce){
+ .autopop.open,.autopop.closing,.autopop.open .autopopt,
+ #autoBtn[aria-expanded="true"] span,#stGoal.goalpop{animation:none}
+}
+
+/* ===== 2026-12-27, Avior's notes on the plus/minus and the dot =====
+   1. The goal plus and minus sit a touch farther apart, so
+   they no longer cover the numbers; the row keeps the same
+   clearance above and below.
+   2. Pressing plus nudges the goal number a little way up,
+   pressing minus a little way down, small and quick, then
+   it settles back. Nothing else moves.
+   3. The Auto next dot is green again, like a console LED,
+   which Avior liked; the Off / seconds button itself stays
+   bronze, no green in it. Off turns the dot red. */
+.progresscard .stats{margin-top:25px;margin-bottom:13px}
+.goalstat #goalPlus{top:-19px}
+.goalstat #goalMinus{bottom:-19px}
+#stGoal.goalup{animation:goalUp .38s var(--spring)}
+#stGoal.goaldn{animation:goalDn .38s var(--spring)}
+@keyframes goalUp{
+ 0%{transform:translateY(2px)}
+ 45%{transform:translateY(-4.5px)}
+ 100%{transform:translateY(0)}}
+@keyframes goalDn{
+ 0%{transform:translateY(-2px)}
+ 45%{transform:translateY(4.5px)}
+ 100%{transform:translateY(0)}}
+.autolabel i{background:radial-gradient(circle at 35% 30%,#c4e6a8,#4e8a3c 78%);
+ box-shadow:0 0 7px rgba(110,170,80,.7),inset 0 0 0 1px rgba(60,110,45,.35)}
+@media (prefers-reduced-motion:reduce){
+ #stGoal.goalup,#stGoal.goaldn{animation:none}
+}
+
+/* ===== 2026-12-27, Timer and Auto next: one card in Settings =====
+   They are the same thing, so they share one card now. Two
+   quiet words at the top, Timer and Auto next, the one you
+   are in carries the orange line underneath, like the card
+   headings, and the other waits muted beside it. The green
+   console dot sits by Auto next, red while it is off. Both
+   faces keep their own description, reset pill and plus /
+   minus rows exactly as they were, stacked in the same cell
+   so switching never makes the card jump. */
+.timecard{padding-top:9px}
+.timetabs{display:flex;border-bottom:1.5px solid #ecd9ba}
+.timetabs button{flex:1;position:relative;display:flex;align-items:center;
+ justify-content:center;gap:7px;min-height:43px;padding:8px 4px 12px;
+ border:0;background:none;font-size:12.5px;font-weight:800;
+ letter-spacing:2px;color:#b39a7d;text-align:center}
+.timetabs button:after{content:"";position:absolute;left:17%;right:17%;
+ bottom:-1.5px;height:3.5px;border-radius:3px;
+ background:linear-gradient(90deg,var(--orange2),var(--deep));
+ transform:scaleX(0);transition:transform .38s var(--spring)}
+.timetabs button.sel{color:var(--deep)}
+.timetabs button.sel:after{transform:scaleX(1)}
+.timetabs button:active{transform:scale(.97)}
+.tabdot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;
+ background:radial-gradient(circle at 35% 30%,#c4e6a8,#4e8a3c 78%);
+ box-shadow:0 0 7px rgba(110,170,80,.7),inset 0 0 0 1px rgba(60,110,45,.35)}
+.timetabs button.auto-off .tabdot{
+ background:radial-gradient(circle at 35% 30%,#ffb3a0,#d63a2a 78%);
+ box-shadow:0 0 7px rgba(214,58,42,.65),inset 0 0 0 1px rgba(150,35,22,.35)}
+.timepanels{display:grid}
+.timepanel{grid-area:1/1;min-width:0}
+.timepanel[hidden]{display:block;visibility:hidden;pointer-events:none}
+.timepanel.panel-in{animation:namePanelIn .34s var(--soft)}
+.timepanelhead{display:flex;align-items:flex-start;gap:10px;margin-top:13px}
+.timepanelhead .setdesc{flex:1;margin-top:2px}
+.timepanelhead .timerreset{flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){
+ .timetabs button:after{transition:none}
+ .timepanel.panel-in{animation:none}
+}
+
+/* ===== 2026-12-27, language list: scrolling is not choosing =====
+   The language buttons fill their card, so a finger that only
+   wants to scroll the Settings sheet lands on a language.
+   Their haptic switch overlays now let a vertical drag scroll
+   the sheet natively, exactly like the Select list rows, and
+   the click guard in the language wiring below swallows the
+   press a scroll drag leaves behind. A clean tap still
+   chooses, with its tick. */
+#langSeg .haptic-overlay,#langSeg .haptic-overlay input,
+#langToggle .haptic-overlay,#langToggle .haptic-overlay input{
+ touch-action:pan-y}
+
+/* ===== 2026-12-27, Auto next opening: fast and delicate =====
+   Avior liked that the choices open, but the opening was too
+   bombastic: the pill sprang and rotated, the four numbers
+   popped up one after another, and the seconds on the button
+   hopped too. Now the pill simply glides open in a quick,
+   soft fade with the smallest settle, the numbers ride along
+   still inside it with no jump of their own, and the button's
+   seconds stay put. Closing is the same whisper in reverse. */
+.autopop.open{display:flex;animation:autoPopIn .24s var(--soft) both}
+@keyframes autoPopIn{
+ from{opacity:0;transform:translateY(-5px) scale(.985)}
+ to{opacity:1;transform:translateY(0) scale(1)}}
+.autopop.open .autopopt{animation:none}
+#autoBtn[aria-expanded="true"] span{animation:none}
+.autopop.closing{display:flex;animation:autoPopOut .16s ease-in both}
+@keyframes autoPopOut{
+ from{opacity:1;transform:translateY(0) scale(1)}
+ to{opacity:0;transform:translateY(-4px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){
+ .autopop.open,.autopop.closing{animation:none}
+}
 </style>
 </head>
 <body>
@@ -3140,12 +3309,12 @@ input::selection,textarea::selection{background:rgba(245,138,42,.35)}
   <div class="mockseg autosegmain" id="autoSeg" role="group" aria-label="Auto next">
    <button type="button" id="autoOffBtn" aria-pressed="false" aria-label="Auto next off"><span id="autoOffVal">Off</span></button>
    <button type="button" id="autoBtn" class="sel" aria-pressed="true" aria-expanded="false" aria-haspopup="true" aria-controls="autoPop" aria-label="Auto next seconds, tap to open the choices"><span id="autoBtnVal">3s</span></button>
-  </div>
-  <div class="mockseg autopop" id="autoPop" role="group" aria-label="Auto next seconds">
-   <button type="button" class="autopopt" data-i="0"><span>1s</span></button>
-   <button type="button" class="autopopt" data-i="1"><span>3s</span></button>
-   <button type="button" class="autopopt" data-i="2"><span>5s</span></button>
-   <button type="button" class="autopopt" data-i="3"><span>7s</span></button>
+   <div class="mockseg autopop" id="autoPop" role="group" aria-label="Auto next seconds">
+    <button type="button" class="autopopt" data-i="0"><span>1s</span></button>
+    <button type="button" class="autopopt" data-i="1"><span>3s</span></button>
+    <button type="button" class="autopopt" data-i="2"><span>5s</span></button>
+    <button type="button" class="autopopt" data-i="3"><span>7s</span></button>
+   </div>
   </div>
  </div>
 
@@ -3198,12 +3367,16 @@ input::selection,textarea::selection{background:rgba(245,138,42,.35)}
   <a class="drlink drlink-big" href="https://www.avior-trumpet.com/pages/daily-routine-folder" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Daily Routine folder</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18L18 6M9 6h9v9"/></svg></a>
  </section>
 
- <section class="setcard goalcard">
-  <h3>DAILY GOAL</h3>
-  <div class="goalstepper">
-   <button class="timerstep" id="goalMinus" aria-label="Fewer questions a day">−</button>
-   <label class="goalinputwrap" id="goalInputWrap"><input id="goalInput" type="number" inputmode="numeric" min="1" max="200" step="1" value="20" aria-label="Your daily goal, questions a day"><span>a day</span></label>
-   <button class="timerstep" id="goalPlus" aria-label="More questions a day">+</button>
+ <section class="setcard progresscard">
+  <h3>YOUR PROGRESS</h3>
+  <div class="stats">
+   <div class="stat"><b id="stStreak">0</b><span>STREAK 🔥</span></div>
+   <div class="stat"><b id="stScore">0/0</b><span>CORRECT</span></div>
+   <div class="stat goalstat">
+    <button class="timerstep" id="goalPlus" aria-label="Daily goal, more questions a day">+</button>
+    <b id="stGoal">0/20</b><span>GOAL</span>
+    <button class="timerstep" id="goalMinus" aria-label="Daily goal, fewer questions a day">−</button>
+   </div>
   </div>
  </section>
 
@@ -3220,21 +3393,17 @@ input::selection,textarea::selection{background:rgba(245,138,42,.35)}
   </div>
  </section>
 
- <section class="setcard">
-  <h3>YOUR PROGRESS</h3>
-  <div class="stats">
-   <div class="stat"><b id="stStreak">0</b><span>STREAK 🔥</span></div>
-   <div class="stat"><b id="stScore">0/0</b><span>CORRECT</span></div>
-   <div class="stat"><b id="stGoal">0/20</b><span>GOAL</span></div>
+ <section class="setcard timecard">
+  <div class="timetabs" role="tablist" aria-label="Timer or Auto next">
+   <button type="button" class="sel" data-timepanel="timer" role="tab" aria-selected="true" aria-controls="timePanelTimer"><span>TIMER</span></button>
+   <button type="button" data-timepanel="auto" role="tab" aria-selected="false" aria-controls="timePanelAuto"><i class="tabdot" aria-hidden="true"></i><span>AUTO NEXT</span></button>
   </div>
- </section>
-
- <section class="setcard">
-  <div class="timerhead">
-   <h3>TIMER BUTTONS</h3>
-   <button class="timerreset" id="timerReset" aria-label="Reset the Timer buttons to 3, 5, 7, 10 seconds" title="Reset to 3, 5, 7, 10" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-5.9"/><path d="M3.4 3.8v4.6h4.6"/></svg><span>Reset 3·5·7·10</span></button>
-  </div>
-  <p class="setdesc">Choose the seconds on each of the four Timer buttons, from 2 to 30.</p>
+  <div class="timepanels">
+  <div class="timepanel" id="timePanelTimer" role="tabpanel" aria-label="Timer buttons">
+   <div class="timepanelhead">
+    <p class="setdesc">Choose the seconds on each of the four Timer buttons, from 2 to 30.</p>
+    <button class="timerreset" id="timerReset" aria-label="Reset the Timer buttons to 3, 5, 7, 10 seconds" title="Reset to 3, 5, 7, 10" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-5.9"/><path d="M3.4 3.8v4.6h4.6"/></svg><span>Reset 3·5·7·10</span></button>
+   </div>
   <div class="timeropts" id="timerOpts">
    <div class="timersteprow">
     <span aria-hidden="true"></span>
@@ -3254,14 +3423,12 @@ input::selection,textarea::selection{background:rgba(245,138,42,.35)}
     <button class="timerstep" data-i="3" data-d="-1" aria-label="Fourth Timer button, fewer seconds">−</button>
    </div>
   </div>
- </section>
-
- <section class="setcard" id="autoCard">
-  <div class="timerhead">
-   <h3>AUTO NEXT</h3>
-   <button class="timerreset" id="autoReset" aria-label="Reset the Auto next buttons to 1, 3, 5, 7 seconds" title="Reset to 1, 3, 5, 7" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-5.9"/><path d="M3.4 3.8v4.6h4.6"/></svg><span>Reset 1·3·5·7</span></button>
   </div>
-  <p class="setdesc">Choose the seconds on each of the four Auto next buttons, from 1 to 30. After you answer, the next exercise starts by itself.</p>
+  <div class="timepanel" id="timePanelAuto" role="tabpanel" aria-label="Auto next" hidden inert aria-hidden="true">
+   <div class="timepanelhead">
+    <p class="setdesc">Choose the seconds on each of the four Auto next buttons, from 1 to 30. After you answer, the next exercise starts by itself.</p>
+    <button class="timerreset" id="autoReset" aria-label="Reset the Auto next buttons to 1, 3, 5, 7 seconds" title="Reset to 1, 3, 5, 7" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-5.9"/><path d="M3.4 3.8v4.6h4.6"/></svg><span>Reset 1·3·5·7</span></button>
+   </div>
   <div class="timeropts" id="autoOpts">
    <div class="timersteprow">
     <span aria-hidden="true"></span>
@@ -3284,6 +3451,8 @@ input::selection,textarea::selection{background:rgba(245,138,42,.35)}
     <button class="timerstep" data-i="2" data-d="-1" aria-label="Third Auto next button, fewer seconds">−</button>
     <button class="timerstep" data-i="3" data-d="-1" aria-label="Fourth Auto next button, fewer seconds">−</button>
    </div>
+  </div>
+  </div>
   </div>
  </section>
 
@@ -5136,6 +5305,9 @@ function syncAutoBtn(){
  $("autoOffBtn").setAttribute("aria-pressed",v<=0);
  $("autoBtn").classList.toggle("sel",v>0);
  $("autoBtn").setAttribute("aria-pressed",v>0);
+ $("autoRow").classList.toggle("is-off",v<=0);
+ var autoTab=document.querySelector('[data-timepanel="auto"]');
+ if(autoTab)autoTab.classList.toggle("auto-off",v<=0);
  $("countwrap").classList.toggle("auto-on",v>0);
  Array.prototype.forEach.call($("autoPop").querySelectorAll(".autopopt"),
   function(b){
@@ -5170,9 +5342,25 @@ function syncAutoBtn(){
   });
  $("autoReset").disabled=state.autoOpts.join(",")==="1,3,5,7";
 }
+var autoPopCloseTimer=null;
 function closeAutoPop(){
- $("autoPop").classList.remove("open");
+ var pop=$("autoPop");
  $("autoBtn").setAttribute("aria-expanded","false");
+ if(!pop.classList.contains("open")||pop.classList.contains("closing"))return;
+ /* shrink back under the seconds button, then hide */
+ pop.classList.add("closing");
+ clearTimeout(autoPopCloseTimer);
+ autoPopCloseTimer=setTimeout(function(){
+  pop.classList.remove("open","closing");
+ },200);
+}
+function openAutoPop(){
+ var pop=$("autoPop");
+ clearTimeout(autoPopCloseTimer);
+ pop.classList.remove("open","closing");
+ void pop.offsetWidth; /* restart the opening spring every time */
+ pop.classList.add("open");
+ $("autoBtn").setAttribute("aria-expanded","true");
 }
 function setAutoNext(v){
  if(v>0)autoLast=v;
@@ -5188,8 +5376,10 @@ $("autoOffBtn").onclick=function(){
 addHapticOverlay($("autoOffBtn"));
 $("autoBtn").onclick=function(){
  clickSound();haptic(false);
- var open=$("autoPop").classList.toggle("open");
- $("autoBtn").setAttribute("aria-expanded",open);
+ var pop=$("autoPop");
+ if(pop.classList.contains("open")&&!pop.classList.contains("closing"))
+  closeAutoPop();
+ else openAutoPop();
 };
 addHapticOverlay($("autoBtn"));
 Array.prototype.forEach.call($("autoPop").querySelectorAll(".autopopt"),
@@ -5522,6 +5712,34 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-namepanel]"),funct
   showNamePanel(b.dataset.namepanel);
  };
 });
+/* Timer and Auto next share one card in Settings: the word
+   with the orange line under it is the one you are in, and
+   tapping the other word swaps the face in place. Switching
+   chooses nothing by itself, each face keeps its own values */
+var timePanel="timer";
+function showTimePanel(which){
+ timePanel=which==="auto"?"auto":"timer";
+ [["timePanelTimer","timer"],["timePanelAuto","auto"]].forEach(function(pair){
+  var panel=$(pair[0]),on=timePanel===pair[1];
+  panel.hidden=!on;
+  panel.toggleAttribute("inert",!on);
+  panel.setAttribute("aria-hidden",String(!on));
+  panel.classList.remove("panel-in");
+  if(on){void panel.offsetWidth;panel.classList.add("panel-in");}
+ });
+ Array.prototype.forEach.call(document.querySelectorAll("[data-timepanel]"),function(b){
+  var on=b.dataset.timepanel===timePanel;
+  b.classList.toggle("sel",on);b.setAttribute("aria-selected",on);
+ });
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-timepanel]"),function(b){
+ addHapticOverlay(b);
+ b.onclick=function(){
+  if(timePanel===b.dataset.timepanel)return;
+  clickSound();haptic(false);
+  showTimePanel(b.dataset.timepanel);
+ };
+});
 /* the Answer Names examples are real answer cards: tapping
    a row chooses that naming, tapping the speaker on its card
    hears the example without choosing */
@@ -5614,7 +5832,6 @@ function renderSheet(){
  $("stStreak").textContent=state.streak;
  $("stScore").textContent=state.correct+"/"+state.total;
  $("stGoal").textContent=Math.min(state.total,state.goal)+"/"+state.goal;
- if(document.activeElement!==$("goalInput"))$("goalInput").value=state.goal;
  $("goalMinus").disabled=state.goal<=1;
  $("goalPlus").disabled=state.goal>=200;
  var weak=Object.keys(state.weak).sort(function(a,b){return state.weak[b]-state.weak[a];}).slice(0,6);
@@ -5624,32 +5841,24 @@ function renderSheet(){
   }).join(""):t("No weak spots yet. Play a few rounds and the ones you miss will show up here.");
 }
 
-/* Daily Goal: no preset options, the default is 20 a day and
-   the minus/plus buttons change it (1 to 200, the number itself
-   is also typeable). The choice is saved like every other */
+/* Daily Goal lives in Your Progress now, no card of its own:
+   the default is 20 a day, the plus circle above the 0/20 and
+   the minus circle below it change it, 1 to 200. The choice
+   is saved like every other */
 function setGoal(v){
  v=Math.min(200,Math.max(1,Math.round(v)));
  if(v===state.goal){renderSheet();return;}
+ var dir=v>state.goal?"goalup":"goaldn";
  state.goal=v;savePrefs();renderSheet();
+ /* a small nudge in the direction of the press: plus lifts
+    the number a little, minus lowers it a little */
+ var el=$("stGoal");
+ el.classList.remove("goalpop","goalup","goaldn");void el.offsetWidth;
+ el.classList.add(dir);
 }
 $("goalMinus").onclick=function(){clickSound();setGoal(state.goal-1);};
 $("goalPlus").onclick=function(){clickSound();setGoal(state.goal+1);};
 addHapticOverlay($("goalMinus"));addHapticOverlay($("goalPlus"));
-$("goalInput").addEventListener("focus",function(){this.select();});
-$("goalInput").addEventListener("input",function(){
- var v=parseInt(this.value,10);
- if(isFinite(v)&&v>=1&&v<=200&&v!==state.goal){
-  state.goal=v;savePrefs();renderSheet();
- }
-});
-$("goalInput").addEventListener("change",function(){
- var v=parseInt(this.value,10);
- if(isFinite(v))setGoal(v);
- this.value=state.goal;
-});
-$("goalInput").addEventListener("keydown",function(e){
- if(e.key==="Enter")this.blur();
-});
 
 /* reset to defaults: every saved setting back to how the app
    started — Intervals with everything selected in all four
@@ -6717,8 +6926,28 @@ function applyLanguage(){
  $("ansHint").textContent=t(DATA[state.cat].hint);
  renderSheet();
 }
-/* Language opens as a card from its row, then closes on a choice */
+/* Language opens as a card from its row, then closes on a choice.
+   A drag that scrolls the sheet must not open, close or choose
+   anything when the finger lifts, the same guard as the Select
+   list rows: more than 10px of travel, or the scroll taking
+   the gesture over, and the press is swallowed. A clean tap
+   still works exactly as before */
+function scrollGuard(el){
+ var downX=0,downY=0,dragged=false;
+ el.addEventListener("pointerdown",function(e){
+  downX=e.clientX;downY=e.clientY;dragged=false;},true);
+ el.addEventListener("pointermove",function(e){
+  if(Math.abs(e.clientX-downX)>10||Math.abs(e.clientY-downY)>10)
+   dragged=true;},true);
+ el.addEventListener("pointercancel",function(){dragged=true;},true);
+ return function(){
+  if(!dragged)return false;
+  dragged=false;return true;
+ };
+}
+var langToggleDragged=scrollGuard($("langToggle"));
 $("langToggle").onclick=function(){
+ if(langToggleDragged())return;
  clickSound();haptic(false);
  var open=$("langPanel").classList.toggle("open");
  $("langToggle").setAttribute("aria-expanded",open);
@@ -6726,7 +6955,9 @@ $("langToggle").onclick=function(){
 addHapticOverlay($("langToggle"));
 Array.prototype.forEach.call(document.querySelectorAll("#langSeg button"),function(b){
  addHapticOverlay(b);
+ var langDragged=scrollGuard(b);
  b.onclick=function(){
+  if(langDragged())return;
   clickSound();haptic(false);
   $("langPanel").classList.remove("open");
   $("langToggle").setAttribute("aria-expanded","false");
