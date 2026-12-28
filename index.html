@@ -449,17 +449,41 @@ h1{font-size:35px}
 .vsound:active{transform:translateY(3px) scale(.94);box-shadow:0 0 0 #ddc096,inset 0 3px 7px rgba(120,60,10,.3)}
 .vsound.sel{background:radial-gradient(130% 120% at 30% 0%,#ffa14f,#ee7813 52%,#d95a04);color:#fff;border-color:#c65304;
  box-shadow:0 3px 0 #a84503,0 7px 15px rgba(232,106,16,.4),inset 0 1px 0 rgba(255,255,255,.55)}
-/* iPhone haptic tick: a transparent native switch stretched over
-   the whole button, so the finger taps the switch itself */
+/* iPhone haptic tick, 2026-12-28: a transparent native switch
+   stretched over the whole button, so the finger itself taps
+   and toggles the switch — that direct toggle is the tick
+   Avior feels. A switch created in code and clicked
+   programmatically (the previous fix) is not felt on his
+   phone at all, so it is no longer the mechanism for any
+   press. The switch swallows a scroll drag that starts on
+   it, even with touch-action:pan-y, which is why it was
+   removed before; addHapticOverlay below now takes that
+   drag over itself: past a small vertical threshold it
+   moves the switch out from under the finger (so the lift
+   toggles nothing and ticks nothing), scrolls the nearest
+   scroller by hand with the finger, and lets go with
+   momentum. A clean tap still ticks and chooses, a drag
+   scrolls and chooses nothing, from every button */
 .haptic-host{position:relative}
-.haptic-overlay{position:absolute;inset:0;z-index:6;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.haptic-overlay{position:absolute;inset:0;z-index:6;margin:0;cursor:pointer;
+ border-radius:inherit;overflow:hidden;touch-action:pan-y;
+ -webkit-tap-highlight-color:transparent}
 /* the switch itself must fill the overlay and take the tap directly:
-   iOS no longer ticks when the tap lands on the label and is merely
+   iOS does not tick when the tap lands on the label and is merely
    forwarded to a hidden 1px switch */
-.haptic-overlay input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.01;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.haptic-overlay input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.01;pointer-events:auto;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .haptic-slider-overlay input{touch-action:pan-y}
+/* the speaker pills sit above the switch layer of the card or
+   row under them, so hearing an item never answers or toggles
+   it, and never ticks */
+.ansplay,.selplay{z-index:8}
 body.no-haptic .haptic-overlay,button:disabled .haptic-overlay,
 body.no-haptic .haptic-overlay input,button:disabled .haptic-overlay input{pointer-events:none}
+/* except the Vibrate toggle itself: its switch stays live
+   while vibration is off, so turning it back on ticks under
+   the finger like every other press */
+body.no-haptic #vibToggle .haptic-overlay,
+body.no-haptic #vibToggle .haptic-overlay input{pointer-events:auto}
 
 /* volume: one nice circle top-right, where the duplicate dots were */
 .volcircle{width:46px;height:46px;flex:0 0 46px;border-radius:50%;border:1.5px solid #d98d45;
@@ -1151,13 +1175,13 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.14)}
 .selspeed input[type=range]::-moz-range-thumb{width:27px;height:27px}
 .selspeedval{flex:0 0 auto;min-width:52px;text-align:center}
 .sellist{max-height:46vh;overscroll-behavior:contain}
-/* the iPhone haptic switch captures the finger, so on Select rows it
-   covers only the check circle: a full-width switch (Progressions
-   rows span the whole sheet) left nowhere to start a scroll, and
-   every touch landed as a press. The rest of the row scrolls the
-   list natively, and a tap anywhere on the row still toggles it. */
-.sellist .haptic-overlay{right:auto;width:44px;touch-action:pan-y}
-.sellist .haptic-overlay input{touch-action:pan-y}
+/* Select rows carry the switch over the whole row now, not
+   only the check circle: the drag takeover in
+   addHapticOverlay scrolls the list by hand when the press
+   turns into a vertical drag, and the speaker pill sits
+   above the switch, so hearing an item still never toggles
+   the row. A tap anywhere on the row ticks and toggles it */
+.sellist .haptic-overlay,.sellist .haptic-overlay input{touch-action:pan-y}
 .selwarn{display:none;margin-top:11px;text-align:center;font-size:14px;font-weight:800;color:#b23a26}
 .selwarn.on{display:block}
 #closeSelect:disabled{opacity:.45;filter:grayscale(.35);cursor:default}
@@ -4017,6 +4041,19 @@ input::selection,textarea::selection{background:rgba(245,138,42,.35)}
    pulling those down is how a sheet closes */
 button,a,.selitem,.nameopt,.knobwrap,.knobwrap .knob{
  touch-action:pan-y}
+/* ===== 2026-12-28, later: the switch is back, scrolling stays
+   Removing the switch everywhere gave scrolling back and
+   killed the vibration completely: the programmatic switch
+   click that replaced it is not felt on Avior's phone. The
+   under-finger switch is therefore back on the selection
+   buttons, Play and the answer cards, and the blocks above
+   that say a button carries no switch are superseded. What
+   keeps scrolling working from every button now is the
+   overlay itself: a vertical drag moves the switch out
+   from under the finger, scrolls the nearest scroller by
+   hand with momentum, and chooses and ticks nothing (see
+   addHapticOverlay below). The pan-y rules above stay, for
+   every surface that carries no switch and for Vibrate off */
 /* ===== 2026-12-28, register halo almost as radiant as
    the animation =====
    Avior: the halo while the selection animation runs is
@@ -4085,7 +4122,7 @@ html,body{overflow-x:hidden;overflow-x:clip;
    button did not live like the original. This cut is the
    whole button as it sits in the mockup, centre (802,452)
    of the 1600px sheet, ring radius 226, in a 600px square:
-   Inside the ring every pixel is the
+   assets/x-button.png. Inside the ring every pixel is the
    mockup's own, untouched. Outside it, the cream is keyed
    to transparency and only the orange halo and its soft
    shadow remain, fading to nothing before the edge of the
@@ -4265,7 +4302,7 @@ html,body{overflow-x:hidden;overflow-x:clip;
  box-shadow:0 1px 3px rgba(90,55,25,.35)}
 .tourdemo .installguide{margin-top:0}
 .tourdemo:has(.igwrap){pointer-events:auto}
-.tourcard{max-height:calc(100dvh - 24px);overflow-y:auto}
+.tourcard{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 .tourcard.tourinstall{touch-action:pan-y}
 @media (max-width:380px){
  .igart{flex-basis:92px;width:92px;height:52px}
@@ -6208,18 +6245,22 @@ function fadeOutVoice(v,t,dur){
 /* ---------- haptics: sliders, selection buttons, Play, and the
    answer verdict (one tick for correct, three short fast ticks
    for wrong, below). Never on Replay or answer previews, and
-   never from a scroll: every tick is asked for inside a clean
-   tap's own click handler, and the page and sheet guards
-   swallow the click a scroll drag leaves behind before any
-   handler runs.
+   never from a scroll.
    Android: navigator.vibrate. iPhone has no vibrate API: the
-   Taptic engine ticks for a native switch, so each tick below
-   clicks a fresh switch's label (iosTick). No switch is
-   stretched over any button any more: the under-finger switch
-   swallowed every scroll drag that started on a button, even
-   with touch-action:pan-y, and removing it everywhere on
-   2026-12-28 to give scrolling back is exactly why the
-   vibration disappeared completely. The sliders lock onto
+   Taptic engine ticks when the finger itself toggles a native
+   switch, so a transparent switch is stretched over every
+   selection button, Play and the answer cards again
+   (addHapticOverlay below), exactly the layer Avior could
+   feel before. What changed on 2026-12-28, after he reported
+   no vibration at all from the programmatic replacement: the
+   switch no longer blocks scrolling, because the overlay
+   takes a vertical drag over and scrolls by hand (see
+   addHapticOverlay), and a scroll therefore ticks nothing
+   and chooses nothing. The programmatic switch click
+   (iosTick) remains only where no finger is on a switch:
+   the extra counted ticks after a wrong answer, a timeout,
+   slider detents, and presses that carry no switch. The
+   sliders lock onto
    coarse steps (speed 0.1x, volume 20%): each speed step
    crossed ticks and plays a very quiet tick of the click sound
    the user chose (1, 2 or 3 in the volume popover), and every
@@ -6230,27 +6271,18 @@ function fadeOutVoice(v,t,dur){
 var vibrateOn=!(savedPrefs&&savedPrefs.vibrateOn===false),lastHaptic=0;
 var IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||
  (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-/* One iPhone tick, 2026-12-28, after the vibration vanished
-   completely: the under-finger switch overlays were removed
-   everywhere that day because the native switch swallowed
-   scroll drags, and with them went the only tick Avior could
-   feel, because the synthetic ticks then in the code never
-   landed. Those attempts differed from the one form Safari
-   ticks for in every detail: one persistent near-invisible
-   label parked in the body and clicked again and again, and
-   a fresh opaque switch scaled down in the corner clicked
-   directly on the input. This is that form, exactly: a fresh
-   label holding a fresh switch, display:none, appended to
-   the head, the label itself clicked, and removed at once.
-   A new switch every tick, always toggled the same way, and
-   the click never reaches the page, because the label lives
-   in the head and is gone before anything can read it as a
-   press somewhere else. Whether it is felt is settled only
-   on Avior's phone; what the code guarantees is that every
-   selection tap, Play, one correct tick and three wrong
-   ticks ask for it, a scroll asks for nothing, and Vibrate
-   stays on unless he turns it off himself. Android gets the
-   same counts as real vibration patterns */
+/* One programmatic iPhone tick attempt: a fresh label holding
+   a fresh switch, display:none, appended to the head, the
+   label itself clicked, and removed at once. Avior checked
+   this on his phone on 2026-12-28 and felt nothing at all,
+   so it is NOT the mechanism for any press any more — the
+   finger toggling the switch stretched over the button is
+   (addHapticOverlay below). This stays only for ticks no
+   finger can make: the second and third counted ticks after
+   a wrong answer (the first is the finger's own), a timeout
+   verdict, and slider detents. If his phone ignores those,
+   a wrong answer feels like its one finger tick; nothing
+   here is claimed as felt */
 function iosTick(){
  if(!IS_IOS)return;
  try{
@@ -6314,12 +6346,18 @@ function androidVibrate(pattern){
   },p[0]);
  });
 }
+/* when the finger itself just toggled a button's switch, that
+   toggle already ticked: the press handlers below must not
+   ask for programmatic ticks on top of it */
+var fingerTickAt=0;
+function fingerTickedRecently(){return Date.now()-fingerTickAt<180;}
 function haptic(strong){
  if(!vibrateOn)return;
  var now=performance.now();
  if(now-lastHaptic<(strong?60:34))return;
  lastHaptic=now;
  if(IS_IOS){
+  if(fingerTickedRecently())return;
   iosTickFirm();
   if(strong)setTimeout(iosTickFirm,240);
   /* if this webview ever grows a vibrate API, ask it too */
@@ -6335,10 +6373,14 @@ function haptic(strong){
    own, the timer running out counting as wrong. The sounds
    do not count it: feedbackSound is the success/failure pair
    he liked, unchanged. On iPhone every tick is the fresh
-   switch label above, one for correct and three counted for
-   wrong; no switch sits on the card itself, so a scroll can
-   start on any answer and asks for no tick (see
-   renderAnswers and the page guard). If a vibrate API ever
+   switch: the answer card carries the under-finger switch
+   again, so a correct tap is exactly that one finger tick,
+   and a wrong tap is that tick plus two more counted ticks
+   asked for at 170ms and 340ms (iosTick above, the only way
+   to ask for ticks after the finger has lifted; a timeout
+   asks for all three that way). A scroll starting on a card
+   ticks nothing and answers nothing (see addHapticOverlay).
+   If a vibrate API ever
    exists in this webview it is asked for the same pattern
    too. On Android the counts are real vibration patterns,
    one pulse against three. Only a real answer (or the timer
@@ -6351,8 +6393,13 @@ function answerHaptic(correct,btn){
   if(navigator.vibrate){
    try{navigator.vibrate(correct?[80]:[80,90,80,90,80]);}catch(e){}
   }
-  iosTick();
-  if(!correct){
+  var finger=fingerTickedRecently();
+  if(correct){
+   /* one tick: the finger's own toggle on the card */
+   if(!finger)iosTick();
+  }else{
+   /* three counted: the finger's toggle, then two more */
+   if(!finger)iosTick();
    setTimeout(iosTick,170);
    setTimeout(iosTick,340);
   }
@@ -6363,27 +6410,84 @@ function answerHaptic(correct,btn){
   androidVibrate(correct?[110]:[95,80,95,80,95]);
  }
 }
+/* The under-finger switch, back on every selection button,
+   Play and the answer cards, with the scroll problem solved
+   in the overlay itself instead of by removing the switch.
+   The native switch swallows a scroll drag that starts on
+   it, even with touch-action:pan-y — that is what Avior
+   reported button by button, and removing the switch
+   everywhere to give scrolling back is what killed the
+   vibration completely, because the programmatic switch
+   click that replaced it is not felt on his phone.
+   So: the finger lands on the switch and a clean tap
+   toggles it, which is the tick. If the press travels more
+   than 8px mostly vertically, it is a scroll, not a tap:
+   the switch is moved out from under the finger at once,
+   so lifting the finger toggles nothing and ticks nothing,
+   the nearest scroller (the Select list, a sheet, or the
+   page) is scrolled by hand exactly with the finger, the
+   click the drag leaves behind is swallowed, and letting
+   go glides with momentum. Overscroll containment is
+   honoured: a list or sheet that contains its overscroll
+   never chains into the page behind it. If the browser
+   ever does take the gesture over and scrolls natively,
+   the hand scrolling stands down instead of doubling it.
+   A mostly-sideways drag is left alone, so a register knob
+   still turns under the finger and ticks on release.
+   host._hapticArmed, when set, says whether this press may
+   tick at all (an answer card before Play, or after
+   answering, must not): a disarmed press moves the switch
+   away at touchstart and simply forwards the tap.
+   With Vibrate off, or on a disabled button, the overlay
+   takes no pointer at all (the CSS above) and scrolling
+   and tapping are the plain button's, exactly as before;
+   the Vibrate toggle's own switch stays live either way */
+var hapticMomentum=null;
+function cancelHapticMomentum(){
+ if(hapticMomentum){cancelAnimationFrame(hapticMomentum.raf);hapticMomentum=null;}
+}
+document.addEventListener("touchstart",cancelHapticMomentum,{passive:true});
+function hapticScrollChain(host){
+ var chain=[],el=host;
+ while(el&&el!==document.body){
+  var cs=getComputedStyle(el);
+  if(/(auto|scroll)/.test(cs.overflowY)){
+   var contain=cs.overscrollBehaviorY==="contain"||
+    cs.overscrollBehaviorY==="none";
+   if(el.scrollHeight>el.clientHeight+1||contain)chain.push(el);
+   if(contain)return chain;
+  }
+  el=el.parentElement;
+ }
+ chain.push(document.scrollingElement||document.documentElement);
+ return chain;
+}
+function applyHapticScroll(chain,delta){
+ var left=delta,moved=0,i,el,before,did;
+ for(i=0;i<chain.length&&left!==0;i++){
+  el=chain[i];before=el.scrollTop;
+  el.scrollTop=before+left;
+  did=el.scrollTop-before;
+  moved+=did;left-=did;
+ }
+ return moved;
+}
+function startHapticMomentum(chain,velocity){
+ cancelHapticMomentum();
+ if(!chain||Math.abs(velocity)<0.08)return;
+ var last=performance.now(),state={raf:0};
+ hapticMomentum=state;
+ function frame(now){
+  if(hapticMomentum!==state)return;
+  var dt=Math.min(50,now-last);last=now;
+  var moved=applyHapticScroll(chain,velocity*dt);
+  velocity*=Math.exp(-dt/325);
+  if(!moved||Math.abs(velocity)<0.02){hapticMomentum=null;return;}
+  state.raf=requestAnimationFrame(frame);
+ }
+ state.raf=requestAnimationFrame(frame);
+}
 function addHapticOverlay(host,rightInset){
- /* 2026-12-28: no haptic switch is stretched over any
-    button any more, anywhere in the app. The switch gave
-    the under-finger tick on iPhone, but it swallowed any
-    scroll drag that started on the button, even with
-    touch-action:pan-y, so the page or the sheet would not
-    move from categories, Direction, the register knobs,
-    the gear and volume discs, the Select circle, the
-    countdown seconds and its X, and every Settings and
-    Select button that still carried one. Avior wants a
-    vertical drag to scroll from every button, without
-    naming them one by one, so the switch goes everywhere
-    at once and this one place is where it stops. A clean
-    tap still clicks and ticks through clickSound and
-    haptic(false) in each button's own handler, the same
-    way answers, Play, Timer, Auto next, the languages and
-    the instruments already worked, and the page and sheet
-    guards keep a drag from choosing whatever it started
-    on. The call sites below stay as the record of which
-    buttons used to carry one */
- return;
  if(!IS_IOS||!host||host.dataset.hapticOverlay)return;
  host.dataset.hapticOverlay="1";
  host.classList.add("haptic-host");
@@ -6394,12 +6498,85 @@ function addHapticOverlay(host,rightInset){
  inp.type="checkbox";inp.setAttribute("switch","");inp.tabIndex=-1;
  inp.setAttribute("aria-hidden","true");
  lab.appendChild(inp);
- var firing=false;
+ var firing=false,press=null;
+ function restoreSwitch(){inp.style.transform="";}
+ lab.addEventListener("touchstart",function(e){
+  cancelHapticMomentum();
+  restoreSwitch();
+  lab._suppressClickUntil=0;
+  if(e.touches.length!==1){press=null;return;}
+  var t=e.touches[0];
+  press={x:t.clientX,y:t.clientY,lastY:t.clientY,
+   lastT:performance.now(),velocity:0,dragged:false,
+   native:false,chain:null,expected:null,
+   armed:!(host._hapticArmed&&!host._hapticArmed())};
+  /* a press that may not tick never reaches the switch */
+  if(!press.armed)inp.style.transform="translateX(-1000%)";
+ },{passive:true});
+ lab.addEventListener("touchmove",function(e){
+  if(!press||e.touches.length!==1)return;
+  var t=e.touches[0],dx=t.clientX-press.x,dy=t.clientY-press.y;
+  if(!press.dragged){
+   if(Math.abs(dy)<=8||Math.abs(dy)<Math.abs(dx))return;
+   /* a scroll, not a tap: the switch leaves the finger, so
+      the lift toggles nothing, and the drag scrolls by hand
+      from here, the first 8px absorbed like a native drag */
+   press.dragged=true;
+   press.chain=hapticScrollChain(host);
+   press.expected=press.chain[0].scrollTop;
+   press.lastY=t.clientY;press.lastT=performance.now();
+   press.velocity=0;
+   inp.style.transform="translateX(-1000%)";
+   e.preventDefault();
+   return;
+  }
+  e.preventDefault();
+  var now=performance.now(),dt=Math.max(1,now-press.lastT);
+  var delta=press.lastY-t.clientY;
+  press.lastY=t.clientY;press.lastT=now;
+  if(delta)press.velocity=press.velocity*0.75+(delta/dt)*0.25;
+  var primary=press.chain[0];
+  /* the scroller moved without us: the browser took the
+     gesture over after all, so stand down, never double */
+  if(!press.native&&press.expected!==null&&
+     Math.abs(primary.scrollTop-press.expected)>1.5)
+   press.native=true;
+  if(press.native){press.expected=primary.scrollTop;return;}
+  applyHapticScroll(press.chain,delta);
+  press.expected=primary.scrollTop;
+ },{passive:false});
+ lab.addEventListener("touchend",function(e){
+  if(!press)return;
+  var p=press;press=null;
+  setTimeout(restoreSwitch,80);
+  if(!p.dragged)return;
+  /* a scroll chooses nothing: no click, no tick on lift */
+  if(e.cancelable)e.preventDefault();
+  lab._suppressClickUntil=Date.now()+300;
+  if(performance.now()-p.lastT>80)p.velocity=0;
+  if(!p.native)startHapticMomentum(p.chain,p.velocity);
+ },{passive:false});
+ lab.addEventListener("touchcancel",function(){
+  if(press&&press.dragged)lab._suppressClickUntil=Date.now()+300;
+  press=null;
+  setTimeout(restoreSwitch,80);
+ },{passive:true});
+ /* pointerup lands before the click, and before a register
+    knob chooses on release: record the finger's tick there,
+    so no handler asks for a programmatic one on top */
+ lab.addEventListener("pointerup",function(){
+  if(press&&!press.dragged&&press.armed&&vibrateOn)
+   fingerTickAt=Date.now();
+ });
  lab.addEventListener("click",function(e){
-  /* the finger taps the switch itself (it fills the overlay), which
-     is what makes iOS tick; run the button once from that click and
-     swallow any click the label forwards, so the press never doubles */
+  /* the finger tapped the switch itself, which is what makes
+     iOS tick; run the button once from that click and
+     swallow any click the label forwards, so the press
+     never doubles */
   e.stopPropagation();
+  if(lab._suppressClickUntil&&Date.now()<lab._suppressClickUntil)return;
+  if(!(host._hapticArmed&&!host._hapticArmed()))
+   fingerTickAt=Date.now();
   if(firing)return;
   firing=true;
   setTimeout(function(){firing=false;},60);
@@ -6550,21 +6727,16 @@ function makeThumbOnlySlider(input,thumbWidth){
 });
 /* the Select haptic switch covers only the circle, like the tap */
 addHapticOverlay(document.querySelector(".seldialwrap"));
+/* every segmented selection row carries the switch again —
+   Direction, Timer, the Settings Timer copy, instruments,
+   languages, the naming tabs: the overlay's drag takeover
+   scrolls the page or the sheet by hand, so no button has
+   to be named and left tickless for scrolling's sake */
 Array.prototype.forEach.call(document.querySelectorAll(".seg button"),
- function(b){
-  /* the language and instrument buttons carry no haptic
-     switch: the switch swallowed the drag, so the Settings
-     sheet would not scroll when the finger started on one,
-     even with touch-action:pan-y on the switch. A plain
-     button lets the sheet scroll natively, and the click
-     guard below still keeps a scroll drag from choosing.
-     The main Timer buttons joined them on 2026-12-28 for the
-     same reason on the main page: Avior could not scroll
-     from a Timer button. Their tap tick comes from
-     haptic(false) in segWire instead */
-  if(b.closest&&(b.closest("#langSeg")||b.closest("#instrumentSeg")||
-     b.closest("#timerSeg")))return;
-  addHapticOverlay(b);});
+ function(b){addHapticOverlay(b);});
+/* Play and the language row too */
+addHapticOverlay(document.getElementById("playBtn"));
+addHapticOverlay(document.getElementById("langToggle"));
 /* selection click: Avior's own recordings, trimmed with a soft fade.
    Wood 6 is the default; SSTZ and Wood 2 are the alternatives in the
    volume popover, previewed on select. A whisper of random
@@ -7687,12 +7859,18 @@ function renderAnswers(still){
   play.title="Hear it";
   play.onclick=function(e){e.stopPropagation();previewItem(idx,b);};
   b.appendChild(choose);b.appendChild(play);
-  /* no haptic switch overlay on the answer card: on iPhone it
-     swallowed any scroll drag that started on a card, even
-     with touch-action:pan-y, so the page would not move from
-     the answers. A plain button scrolls natively, the main
-     page guard keeps a drag from answering, and the counted
-     verdict ticks in answerHaptic come from fresh switches */
+  /* the answer card carries the under-finger switch on its
+     choosing side only, never on the speaker pill (which
+     sits above the switch layer): a correct tap is that one
+     finger tick, a wrong tap that tick plus the two counted
+     ones in answerHaptic. The switch is armed only while a
+     verdict is actually waiting — before Play, and after
+     answering, a tap on the card ticks nothing, exactly as
+     it answers nothing. A vertical drag from the card
+     scrolls the page by hand and answers nothing */
+  choose._hapticArmed=function(){
+   return !!(state.played&&!state.answered&&state.question);};
+  addHapticOverlay(choose);
   a.appendChild(b);
  });
 }
@@ -7702,9 +7880,9 @@ function segWire(id,attr,fn,plain){
   b.onclick=function(){
    if(b.disabled)return;
    clickSound();
-   /* plain rows carry no haptic switch overlay (the Timer
-      row, so the page scrolls from its buttons), so their
-      tap tick is asked for here instead */
+   /* plain rows ask for the tick here as well; when the
+      finger just toggled the button's own switch, haptic()
+      sees that and asks for nothing on top */
    if(plain)haptic(false);
    Array.prototype.forEach.call(seg.children,function(x){x.classList.remove("sel")});
    b.classList.add("sel");fn(b.dataset[attr]);savePrefs();
@@ -7973,13 +8151,10 @@ function setAutoNext(v){
   else startNextCountdown(nextAnswer);
  }
 }
-/* no haptic switch overlay on the Auto next buttons either
-   (Off, the seconds, and the opened choices): the switch
-   swallowed any scroll drag that started on one, so the page
-   would not move from Auto next, exactly as on the Timer
-   buttons. Plain buttons scroll natively, the main page guard
-   keeps a drag from choosing, and a clean tap still clicks
-   and ticks through haptic(false) */
+/* the Auto next buttons carry the switch too (Off, the
+   seconds, and the opened choices): a vertical drag from
+   any of them scrolls the page by hand through the overlay,
+   a clean tap ticks under the finger and chooses */
 $("autoOffBtn").onclick=function(){
  clickSound();haptic(false);closeAutoPop();setAutoNext(0);
 };
@@ -7994,8 +8169,11 @@ $("autoBtn").onclick=function(){
   closeAutoPop();
  else openAutoPop();
 };
+addHapticOverlay($("autoOffBtn"));
+addHapticOverlay($("autoBtn"));
 Array.prototype.forEach.call($("autoPop").querySelectorAll(".autopopt"),
  function(b){
+  addHapticOverlay(b);
   b.onclick=function(){
    clickSound();haptic(false);
    setAutoNext(state.autoOpts[+b.dataset.i]);
@@ -8299,9 +8477,8 @@ $("vibToggle").onclick=function(e){
    step it crosses and on a press that does not move it */
 $("volPill").onclick=function(e){
  e.stopPropagation();
- /* still no sound on the circle itself; the tick the old
-    haptic switch gave under the finger is asked for here,
-    now that no switch covers the disc */
+ /* still no sound on the circle itself; the tick is the
+    finger toggling the switch stretched over the disc */
  haptic(false);
  $("volPop").classList.toggle("on");
 };
@@ -8319,12 +8496,12 @@ $("playBtn").onclick=function(){
  else newQuestion(true);
 };
 /* Play's cap follows the finger: down the moment the finger
-   lands, held while it holds, floating back on release. No
-   haptic switch overlay on Play either: on iPhone it swallowed
-   any scroll drag that started on the disc, so the page would
-   not move from there. The tap still ticks through haptic()
-   in the click handler, a drag scrolls (and lets the cap back
-   up), and the main page guard keeps that drag from playing */
+   lands, held while it holds, floating back on release. Play
+   carries the under-finger switch, clipped to its circle, so
+   the press ticks in the hand; a vertical drag from the disc
+   scrolls the page by hand through the overlay (and lets the
+   cap back up), ticks nothing, and the main page guard keeps
+   that drag from playing */
 (function(){
  var pb=$("playBtn"),downY=null;
  function capUp(){pb.classList.remove("capdown");downY=null;}
@@ -8461,6 +8638,7 @@ function showNamePanel(which){
  });
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-namepanel]"),function(b){
+ addHapticOverlay(b);
  b.onclick=function(){
   if(namePanel===b.dataset.namepanel)return;
   clickSound();haptic(false);
@@ -8508,6 +8686,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-example-play]"),fu
    rows choose only how progressions are written, and leave the
    general naming exactly as it was */
 Array.prototype.forEach.call(document.querySelectorAll("[data-prognaming]"),function(b){
+ addHapticOverlay(b);
  b.onclick=function(){
   clickSound();haptic(false);
   if(state.progNaming===b.dataset.prognaming)return;
@@ -8519,6 +8698,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-prognaming]"),func
  };
 });
 Array.prototype.forEach.call(document.querySelectorAll("[data-naming]"),function(b){
+ addHapticOverlay(b);
  b.onclick=function(){
   clickSound();haptic(false);
   if(state.naming===b.dataset.naming)return;
@@ -8550,8 +8730,9 @@ function previewInstrument(){
  });
 }
 Array.prototype.forEach.call(document.querySelectorAll("#instrumentSeg button"),function(b){
- /* no haptic switch here either (see the .seg loop above):
-    it blocked scrolling Settings from the Sound card */
+ /* the switch is on these buttons again (the .seg loop
+    above); a drag from the Sound card scrolls Settings by
+    hand through the overlay and chooses nothing */
  b.onclick=function(){
   var key=b.dataset.instrument;
   state.instrument=key;savePrefs();renderSheet();
@@ -8873,8 +9054,9 @@ function renderSelectSheet(){
    if(dragged){dragged=false;return;}
    playCircleAnim(play);previewItem(idx,row);};
   row.appendChild(play);
-  /* haptic switch over the check circle only (see the .sellist
-     .haptic-overlay rule): the rest of the row stays free to scroll */
+  /* the switch covers the whole row; the speaker pill sits
+     above it, and a vertical drag scrolls the list by hand
+     through the overlay without toggling the row */
   addHapticOverlay(row);
   row.onclick=function(){
    if(dragged){dragged=false;return;}
@@ -10186,8 +10368,9 @@ $("langToggle").onclick=function(){
  var open=$("langPanel").classList.toggle("open");
  $("langToggle").setAttribute("aria-expanded",open);
 };
-/* no haptic switch on the language row either, for the same
-   scroll reason as the language buttons above */
+/* the language row and its buttons carry the switch; a drag
+   from any of them scrolls Settings by hand and the guard
+   above keeps that drag from choosing a language */
 Array.prototype.forEach.call(document.querySelectorAll("#langSeg button"),function(b){
  var langDragged=scrollGuard(b);
  b.onclick=function(){
