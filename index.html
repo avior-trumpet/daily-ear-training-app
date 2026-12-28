@@ -3,6 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* 2026-12-28, why GitHub looked bigger than Muse (measured from
+   Avior's two phone screenshots, not guessed): the same phone,
+   440pt wide, renders this page at 100% inside Muse, but Safari
+   has Page Zoom 115% set for the GitHub site (the aA menu), so
+   Safari lays the page out in a 440/1.15 = 383px viewport and
+   magnifies it back to full width. Every fixed-size element
+   therefore reads exactly 15% taller and larger in Safari
+   (Direction button 163px tall in the screenshot against 141px
+   in Muse, category card 367 against 319, the CATEGORY label
+   267 wide against 232: all 1.15), while widths still fill the
+   screen, so the Direction thirds stay equal but their words,
+   sized for the 440 layout, no longer fit inside a third and
+   Ascending/Descending overlap. No viewport meta can override
+   Safari's per-site Page Zoom, so the page compensates for it
+   itself: when the layout viewport is narrower than the phone
+   screen, which only a browser page-zoom does, the whole page
+   is scaled down by exactly that ratio, and the two magnifications
+   cancel out, giving Safari the same size and proportions as
+   Muse. On a phone at 100% (Muse included) the ratio is 1 and
+   nothing changes; a genuinely narrower phone also has ratio 1,
+   because its screen is that narrow too. --appzoom lets the
+   few viewport-relative sizes below divide the compensation
+   back out, so they keep their Muse size instead of shrinking
+   twice. */
+(function(){
+ var last=1;
+ function fit(){
+  var sw=(window.screen&&screen.width)||0,iw=window.innerWidth||0,z=1;
+  if(sw>0&&sw<=520&&iw>0&&iw<sw){z=iw/sw;if(z<0.7)z=1}
+  if(Math.abs(z-last)<0.001)return;
+  last=z;
+  var de=document.documentElement;
+  de.style.zoom=z===1?"":z.toFixed(4);
+  de.style.setProperty("--appzoom",z.toFixed(4));
+ }
+ fit();
+ window.addEventListener("resize",fit);
+ window.addEventListener("orientationchange",fit);
+})();
+</script>
 <meta name="color-scheme" content="light">
 <!-- App icon (2026-12-28, Avior): his sharp square crop of the blue
      glove on the trumpet valves, from his Shopify files, full-bleed
@@ -5061,6 +5102,28 @@ html,body{overflow-x:hidden;overflow-x:clip;
  outline:2.5px solid rgba(232,106,16,.65);outline-offset:-2.5px}
 @media (prefers-reduced-motion:reduce){
  #autoReplica button{transition:none}}
+
+/* ===== 2026-12-28, Safari Page Zoom compensation, sizes =====
+   The head script scales the whole page down when Safari's
+   per-site Page Zoom (115% on Avior's phone for the GitHub
+   site) narrows the layout viewport below the screen width,
+   so Safari shows the Muse size and proportions. These are
+   the sizes that are relative to the viewport itself, so they
+   divide the compensation back out and keep their Muse size
+   instead of shrinking twice: the sheet heights, and the two
+   labels sized in vw. The Direction words also gain a floor
+   they never had: at the 440 layout they are the same 17.8px
+   as before, but on a genuinely narrower phone, where a third
+   of the bar is narrower, the words now shrink in proportion
+   and stay inside their exact third instead of overlapping
+   the next arrow, which is what happened at 390 and below. */
+body{min-height:calc(100vh/var(--appzoom,1))}
+.sheet{max-height:calc(88vh/var(--appzoom,1))}
+.sellist{max-height:calc(46vh/var(--appzoom,1))}
+.sellist.prog{max-height:calc(36vh/var(--appzoom,1))}
+#dirSeg>button{font-size:min(17.8px,calc(4.05vw/var(--appzoom,1)))}
+.cat[data-cat="progressions"] span{
+ font-size:min(15.5px,calc(3.9vw/var(--appzoom,1)))}
 </style>
 </head>
 <body>
