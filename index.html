@@ -11482,6 +11482,50 @@ var $=function(id){return document.getElementById(id)};
    so pressing them reopens the choices on the last one used */
 var autoLast=3;
 
+/* ---------- anonymous analytics (GoatCounter), ACTIVE ----------
+   Avior, 2026-12-30: private counts for him only (app opens, exercises
+   started/completed per category, instrument used), anonymous and
+   aggregate, no cookies, no names/emails/free text/device IDs, and the
+   app must look and behave exactly as before.
+   TO ACTIVATE: Avior creates his own free GoatCounter account (his email,
+   his password, dashboard kept private, never public) and we put ONLY his
+   chosen site code/subdomain in GOATCOUNTER_SITE_CODE below. We never need
+   or want his password. While the code is empty (as now), no external
+   script is loaded and nothing is sent anywhere.
+   When active, count.js loads async (never blocks Play/audio), sends the
+   default pageview for an app open, and the events below are queued until
+   it arrives; every step fails silently. GoatCounter sets no cookies and
+   this code adds no localStorage. count.js is ISC-licensed (Martin
+   Tournoij); loading the hosted script needs no visible in-app credit. */
+var GOATCOUNTER_SITE_CODE="daily-ear-training";
+var analyticsQueue=[];
+function analyticsEvent(name){
+ try{
+  if(!GOATCOUNTER_SITE_CODE)return;
+  if(window.goatcounter&&window.goatcounter.count)
+   window.goatcounter.count({path:name,event:true,no_session:true});
+  else if(analyticsQueue.length<50)analyticsQueue.push(name);
+ }catch(e){}
+}
+(function(){
+ try{
+  if(!/^[a-z0-9][a-z0-9-]*$/i.test(GOATCOUNTER_SITE_CODE))return;
+  var s=document.createElement("script");
+  s.async=true;
+  s.src="https://gc.zgo.at/count.js";
+  s.setAttribute("data-goatcounter",
+   "https://"+GOATCOUNTER_SITE_CODE+".goatcounter.com/count");
+  s.onload=function(){
+   try{
+    var q=analyticsQueue;analyticsQueue=[];
+    q.forEach(function(name){analyticsEvent(name);});
+   }catch(e){}
+  };
+  s.onerror=function(){analyticsQueue=[];};
+  (document.head||document.documentElement).appendChild(s);
+ }catch(e){}
+})();
+
 /* ---------- real instrument samples ----------
    Piano A is the Salamander grand the app started with. Steel
    Guitar is the FluidR3 steel-string acoustic (MIT), its
@@ -16166,6 +16210,7 @@ function playQuestion(firstDelay){
    setStatus("Sound didn't load — tap Play again","bad");
    return;
   }
+  if(!state.played){analyticsEvent("exercise-started-"+state.cat);analyticsEvent("instrument-"+state.instrument);}
   state.played=true;
   $("playBtn").classList.add("playing");
   setStatus("Listen…","");
@@ -16337,6 +16382,7 @@ function answer(idx,btn){
     normally */
  if(paused)resumePlayback();
  state.answered=true;state.total++;stopTimer();clearTimeout(playEndTimeout);
+ analyticsEvent("exercise-completed-"+state.cat);
  $("playBtn").classList.remove("playing");
  /* auto-next is its own thing, not the Timer's: after an
     answer it runs whether the Timer is on or off, and the
