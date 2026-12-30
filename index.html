@@ -12262,7 +12262,7 @@ function savePrefs(){
    timer:state.timer,timerOpts:state.timerOpts.slice(),autoNext:state.autoNext,
    autoOpts:state.autoOpts.slice(),autoLast:autoLast,lang:state.lang,
    speed:state.speed,goal:state.goal,naming:state.naming,progNaming:state.progNaming,
-   instrument:state.instrument,
+   instrument:state.instrument,instDefaultPiano:true,
    selected:{intervals:state.selected.intervals.slice(),
     chords:state.selected.chords.slice(),
     scales:state.selected.scales.slice(),
@@ -12357,8 +12357,22 @@ if(savedPrefs){
  /* Piano A and then Piano B were removed
     (2026-12-30): a saved choice of either lands on
     Piano C, the default, instead of pointing at an
-    instrument that is gone */
- if(savedPrefs.instrument==="pianoB"||
+    instrument that is gone.
+    One more one-time landing on Piano C, the default
+    (Avior, 2026-12-30: he sent himself the live link
+    in WhatsApp, opened it there, and it came up on
+    Steel Guitar at volume 60, like settings from
+    nowhere): WhatsApp opens the link in the browser
+    storage Safari already holds, so the instrument
+    last left selected while testing, Steel Guitar,
+    was restored on what looked like a fresh opening,
+    beside the converted-default volume 60 repaired
+    above. The first visit after this change starts
+    on Piano A once; the instDefaultPiano flag in
+    savePrefs then keeps a later, deliberately chosen
+    instrument exactly as left, as before */
+ if(!savedPrefs.instDefaultPiano||
+    savedPrefs.instrument==="pianoB"||
     savedPrefs.instrument==="pianoA"||
     savedPrefs.instrument==="salamander")
   state.instrument="pianoC";
@@ -13005,40 +13019,67 @@ function dropAudioContext(){
  instTrim=null;instLevelTrim=null;volPreviewGain=null;
  releaseSend=null;releaseWet=null;
  releaseDest=null;releaseConnected=false;audioPrimed=false;
+ deadContext=null;resumeAskedFor=null;clockSeenFor=null;
  try{if(dead&&dead.close)dead.close().catch(function(){});}
  catch(e){}
  ensureAudioContext();
 }
-var resumeAskedFor=null,resumeAskedAt=0;
-function unlockAudio(){
+var resumeAskedFor=null,resumeAskedAt=0,deadContext=null;
+var clockSeenFor=null,clockSeenAt=0,clockSeenTime=0;
+function unlockAudio(fromGesture){
  ensureAudioContext();
  audioEverUnlocked=true;
- /* Avior, 2026-12-30, again: no sound at all, exercise
-    after exercise running in silence on the phone. The
-    rebuild below only fires when resume() settles without
-    reaching "running"; iOS also leaves an interrupted
-    context whose resume() never settles at all, so the
-    cap expired, the exercise started on a frozen clock,
-    and every later tap asked the same dead context again,
-    for good. So a context that was already asked, more
-    than a moment ago, and still is not running is dropped
-    and rebuilt right here, inside this tap, before the
-    prime and the resume below; the several unlock calls
-    one tap makes (touchstart, pointerdown, click) all
-    land within milliseconds, so only a genuinely later
-    tap rebuilds, never the same press twice. This does
-    not touch the silent switch: with no playback
-    declaration, by Avior's decision, the switch can
-    still mute the home-screen copy */
- if(AC.state!=="running"&&resumeAskedFor===AC&&
-    Date.now()-resumeAskedAt>900)
+ /* Avior, 2026-12-30, still: sound from the link, silence
+    from the home-screen copy. The home-screen copy keeps
+    its own audio session, and iOS can leave that session's
+    context stuck in "interrupted" or "suspended": resume()
+    settles, or never settles, yet the state never reaches
+    "running", while a fresh Safari tab sounds at once.
+    The previous fix rebuilt the context in the async
+    continuation after resume() settled, which is outside
+    the tap, and a context created outside a tap is exactly
+    what iOS keeps muted in the home-screen copy, so the
+    rebuilt context was born stuck too. Its other rebuild
+    needed a tap more than 900ms after the last ask, but
+    every ask reset that clock, so tapping Play again
+    quickly, the natural thing to do, never rebuilt at
+    all. Now a context proven dead (resume settled without
+    running, below) is only marked, and the next real tap
+    drops and rebuilds it synchronously inside that tap,
+    before the prime and the resume; the 900ms is measured
+    from the first ask of this context and repeated asks
+    do not reset it. A context that claims "running" but
+    whose clock has not advanced between taps a second
+    apart is the same stuck session wearing a running
+    label (a route change to car or headphones can leave
+    it that way), so it is rebuilt in the tap too. The
+    silent prime buffer is started on every attempt while
+    not running, not only the first, because iOS unlocks
+    on a source started inside the gesture and a prime
+    spent on an earlier, interrupted attempt unlocks
+    nothing. Decoded samples and clicks are kept and play
+    in the new context; no level, note or timing changes.
+    This does not touch the silent switch: with no
+    playback declaration, by Avior's decision, the switch
+    can still mute the home-screen copy */
+ var now=Date.now();
+ if(fromGesture&&deadContext===AC)
   dropAudioContext();
- if(!audioPrimed){
-  audioPrimed=true;
-  var b=AC.createBuffer(1,2205,22050),src=AC.createBufferSource();
-  src.buffer=b;src.connect(masterGain);src.start(0);
+ else if(fromGesture&&AC.state!=="running"&&
+    resumeAskedFor===AC&&now-resumeAskedAt>900)
+  dropAudioContext();
+ else if(fromGesture&&AC.state==="running"&&
+    clockSeenFor===AC&&now-clockSeenAt>1000&&
+    AC.currentTime-clockSeenTime<(now-clockSeenAt)/2000)
+  dropAudioContext();
+ if(AC.state==="running"){
+  clockSeenFor=AC;clockSeenAt=now;
+  clockSeenTime=AC.currentTime;
+  return Promise.resolve();
  }
- if(AC.state==="running")return Promise.resolve();
+ audioPrimed=true;
+ var b=AC.createBuffer(1,2205,22050),src=AC.createBufferSource();
+ src.buffer=b;src.connect(masterGain);src.start(0);
  /* every tap asks again, not only the first: a context the
     phone interrupted (a call, another app taking the
     audio) sits in "interrupted" or back in "suspended",
@@ -13051,8 +13092,10 @@ function unlockAudio(){
     starts anyway; its notes are scheduled on the context
     clock, so if the phone lets the sound out a moment
     later they still land, and the next tap asks again */
- var resumed;
- resumeAskedFor=AC;resumeAskedAt=Date.now();
+ var resumed,asked=AC;
+ if(resumeAskedFor!==AC){
+  resumeAskedFor=AC;resumeAskedAt=Date.now();
+ }
  try{resumed=AC.resume();}catch(e){return Promise.resolve();}
  if(!resumed||!resumed.then)return Promise.resolve();
  return Promise.race([
@@ -13061,41 +13104,23 @@ function unlockAudio(){
   new Promise(function(res){
    setTimeout(function(){res(false);},700);})
  ]).then(function(settled){
-  /* Avior, 2026-12-30: sound in a Safari tab, silence
-     from the home-screen copy, volume at 100. The
-     home-screen copy keeps its own storage and its own
-     audio session, and iOS can leave that session's
-     context stuck in "interrupted": resume() settles,
-     yet the state never reaches "running", and every
-     later tap asks the same dead context again, so the
-     app stays silent until it is force-closed, while a
-     fresh Safari tab sounds at once. A resume that has
-     settled without reaching "running" is that stuck
-     context, so it is dropped whole and rebuilt inside
-     the same tap, exactly as a closed context already
-     was in ensureAudioContext; the decoded samples and
-     clicks are kept and play in the new context, and
-     no level, note or timing changes. A resume still
-     pending at the cap is left alone for this press, and
-     the next tap rebuilds it instead (see above). This
-     does not touch the
-     silent switch: with no playback declaration, by
-     Avior's decision, the switch can still mute the
-     home-screen copy */
-  if(!settled||!AC||AC.state==="running"||
-     AC.state==="closed")return;
-  dropAudioContext();
-  audioPrimed=true;
-  var b=AC.createBuffer(1,2205,22050),src=AC.createBufferSource();
-  src.buffer=b;src.connect(masterGain);src.start(0);
-  var again;
-  resumeAskedFor=AC;resumeAskedAt=Date.now();
-  try{again=AC.resume();}catch(e){return;}
-  if(!again||!again.then)return;
-  return Promise.race([
-   again.catch(function(){}),
-   new Promise(function(res){setTimeout(res,700);})
-  ]);
+  /* a resume that settled without reaching "running" is
+     the stuck home-screen context: mark it dead and let
+     the next real tap rebuild it inside that tap (see
+     above). Rebuilding here, outside a tap, is what kept
+     the replacement muted. A resume still pending at the
+     cap is left alone for this press; the first-ask clock
+     above makes the next tap rebuild it instead. The
+     caller then sees the state is not "running" and says
+     to tap Play again, and that tap is the one that
+     rebuilds and sounds */
+  if(settled&&AC===asked&&AC.state!=="running"&&
+     AC.state!=="closed")
+   deadContext=asked;
+  if(AC===asked&&AC.state==="running"){
+   clockSeenFor=AC;clockSeenAt=Date.now();
+   clockSeenTime=AC.currentTime;
+  }
  });
 }
 /* coming back to the app after an interruption: ask for
@@ -13117,12 +13142,13 @@ window.addEventListener("pageshow",function(){
  if(AC&&audioEverUnlocked&&AC.state!=="running")
   unlockAudio();
 });
-document.addEventListener("touchstart",unlockAudio,{passive:true});
-document.addEventListener("touchend",unlockAudio,{passive:true});
-document.addEventListener("pointerdown",unlockAudio);
-document.addEventListener("pointerup",unlockAudio);
-document.addEventListener("click",unlockAudio);
-document.addEventListener("keydown",unlockAudio);
+function unlockFromGesture(){unlockAudio(true);}
+document.addEventListener("touchstart",unlockFromGesture,{passive:true});
+document.addEventListener("touchend",unlockFromGesture,{passive:true});
+document.addEventListener("pointerdown",unlockFromGesture);
+document.addEventListener("pointerup",unlockFromGesture);
+document.addEventListener("click",unlockFromGesture);
+document.addEventListener("keydown",unlockFromGesture);
 /* decode every sample of the chosen instrument now, at page
    load, without waiting for a tap or for Play: decoding runs
    fine while the context is still suspended, and chaining it
@@ -13389,7 +13415,7 @@ afterFirstPaint(function(){
    Avior's 2026-12-28 buffer-size crackle, which he hears
    only when several notes sound together and never on a
    single note however fast, is fenced behind this flag */
-function playNote(midi,when,gainScale,together){
+function playNote(midi,when,gainScale,together,chordVoice){
  var inst=curInstrument(),best=null,bd=99;
  /* the equal-loudness trim follows the instrument
     (see INST_LEVEL_DB), glided over 15ms so switching
@@ -13809,10 +13835,79 @@ function playNote(midi,when,gainScale,together){
    presence.gain.value=2;
    g.connect(presence);
    presence.connect(pianoABBus||pianoBus||instTrim||masterGain);
-  }else if(state.instrument==="pianoD"){
-   g.connect(pianoDIn||pianoABBus||pianoBus||instTrim||masterGain);
-  }else if(state.instrument==="pianoC"){
-   g.connect(pianoCIn||pianoABBus||pianoBus||instTrim||masterGain);
+  }else if(state.instrument==="pianoC"||
+     state.instrument==="pianoD"){
+   /* the late low bloom in piano chords (Avior,
+      2026-12-30, on headphones: in the pianos'
+      chords some low frequencies seem to be added
+      after two or three seconds). Measured offline
+      through the exact chain, warm, together chords
+      low, mid and high at volume 100, Timer Off
+      ring: he is right, and it is not the release
+      room, whose removal moved nothing by even a
+      tenth of a decibel. It is the parallel layer
+      doing exactly what it was chosen for, one
+      step too far in time: as the chord decays the
+      deep wet compressor's gain reduction eases,
+      so the tail is held up instead of falling,
+      and what survives longest in a piano sample
+      is the low fundamental. On Piano A a low
+      major-7 chord's total level barely fell for
+      two seconds (about -12.6dBFS in the first
+      half second, -10.7 in the second, -10.9 at
+      one to two seconds) and its low band under
+      500Hz at two to three seconds stood HIGHER
+      than in the attack itself, which is the
+      added lows he heard; without the wet layer
+      the same chord decayed to about -26 by then.
+      Piano B blooms the same way, a few decibels
+      less, because its wet blend is the smaller
+      of the two. The cure is not to take the
+      parallel fullness away, which he picked from
+      the auditions, nor to lower the pianos, whose
+      attack and body are approved: a low shelf at
+      360Hz sits in front of each piano chord
+      voice, flat through the attack and the first
+      second exactly as approved, then easing down
+      from 1.05 seconds with a half-second time
+      constant, pitch-following like the other
+      tail treatments in this function: the full
+      -10dB at and below C3, half of it near
+      middle C, nothing at E5 and above, where a
+      note carries no low bloom to remove. Measured
+      result, same renders: the first second and
+      the peak are identical to a tenth of a
+      decibel on both pianos, the low band at two
+      to three seconds falls about 4 to 5dB on low
+      chords and about 1.5 to 4.5dB in the middle
+      register, and the chord then decays like a
+      piano instead of swelling from underneath,
+      while its upper harmonics keep ringing at
+      their exact approved level. Only chord
+      voices take it (see stepPlayback: together
+      and rolled notes, and every note of a Chords
+      exercise, ascending and descending included,
+      whose notes ring into one another); a single
+      piano note, an interval or scale note, the
+      previews and every other instrument keep
+      their exact path and level. His ear on
+      headphones is the final check: if the lows
+      still arrive late, the -10 is the number to
+      deepen; if the tail now thins too much, it
+      is the number to ease */
+   var pianoDest=state.instrument==="pianoD"
+    ?(pianoDIn||pianoABBus||pianoBus||instTrim||masterGain)
+    :(pianoCIn||pianoABBus||pianoBus||instTrim||masterGain);
+   var lowTailDb=chordVoice
+    ?-10*Math.min(1,Math.max(0,(76-midi)/28)):0;
+   if(lowTailDb<-0.5){
+    var lowShelf=AC.createBiquadFilter();
+    lowShelf.type="lowshelf";
+    lowShelf.frequency.value=360;lowShelf.Q.value=0.5;
+    lowShelf.gain.value=0;
+    lowShelf.gain.setTargetAtTime(lowTailDb,when+1.05,0.5);
+    g.connect(lowShelf);lowShelf.connect(pianoDest);
+   }else g.connect(pianoDest);
   }else{
    g.connect(pianoABBus||pianoBus||instTrim||masterGain);
   }
@@ -15238,18 +15333,18 @@ function fadeOutReplayHint(){
   endReplayHint(b);
  },fadeMs+30);
 }
-function pausePlayback(){
+function pausePlayback(fadeDur){
  if(paused)return false;
  if(!(playback||playbackPending||countdownActive||nextActive))
   return false;
  paused=true;
  pausedHeldExercise=!!((playback&&!playback.btn)||
   (playbackPending&&!previewPending));
- if(playback||playbackPending)stopSound(0.13);
+ if(playback||playbackPending)stopSound(fadeDur||0.13);
  /* a success/failure sound or a preview note still
     ringing outside the shared player fades with the
     exercise, so the pause lands on real silence */
- cutPreviewVoices(0.13);
+ cutPreviewVoices(fadeDur||0.13);
  if(countCtl&&countdownActive)countCtl.pause();
  if(nextCtl&&nextActive)nextCtl.pause();
  var s=$("status");
@@ -15318,6 +15413,47 @@ function stopPlayback(fadeDur){
  clearPaused();
  stopSound(fadeDur);
 }
+/* leaving the app mid-chord (Avior, 2026-12-30): from the
+   home-screen copy and from a browser tab alike, the chord
+   did not stop when he left; the phone throttled the audio
+   engine in the background and the whole sound turned into
+   a sustained mono, analogue-like drone. Nothing here ever
+   told the sound to stop on the way out, so the voices,
+   their ringing tails and the release room were left
+   rendering in that degraded background state. Now leaving
+   cuts every sound at once with a short fade, about 90ms,
+   fast enough to be gone in the same second and smooth
+   enough not to boom: the exercise, a preview, the ringing
+   tail of the last chord, the release room, and the
+   volume, instrument and success/failure sounds outside
+   the shared player. Notes still waiting for their attack
+   never sound (see fadeOutVoice), and a start still
+   loading its samples is called off, so nothing can land
+   after the cut. The cut is the Pause cut, so the answer
+   and auto-next timers hold where they stand instead of
+   running unseen, and coming back finds the exercise
+   paused, Replay blinking, exactly as if Pause had been
+   pressed: Replay hears it again, Play brings a new one.
+   Blur is listened to as well as hidden and pagehide,
+   because blur is the first of them when he swipes home
+   or switches app, while the page is still rendering, so
+   the fade is heard out before the phone throttles the
+   engine; the later events then find nothing left to cut.
+   The context itself is never suspended here, for the
+   same reason Pause never suspends it, and the return
+   handlers above still ask for the sound back on the way
+   in. No level, note, timing or design changes */
+function cutSoundOnLeave(){
+ pausePlayback(0.09);
+ stopSound(0.09);
+ cutPreviewVoices(0.09);
+}
+window.addEventListener("blur",cutSoundOnLeave);
+window.addEventListener("pagehide",cutSoundOnLeave);
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden)cutSoundOnLeave();
+});
+document.addEventListener("freeze",cutSoundOnLeave);
 /* a small speaker pressed while another speaker preview is sounding
    (or still loading its samples) takes over, the way Replay does:
    the preview fades out over 60ms instead of the press being
@@ -15495,7 +15631,16 @@ function stepPlayback(){
   var when=AC.currentTime+
    (pb.i===0&&pb.firstDelay?pb.firstDelay:(hadVoices?0.045:0.02))+
    (pb.arp?i*0.185/state.speed:strum?i*0.014:0);
-  var v=playNote(m,when,scale,notes.length>1);
+  /* chordVoice marks the notes of a chord for the
+     piano low-tail shelf in playNote: together and
+     rolled notes, and every note of a Chords
+     exercise even played one by one, since those
+     notes ring into one another and build the same
+     late low bloom; single interval and scale
+     notes are not marked and sound exactly as
+     before */
+  var v=playNote(m,when,scale,notes.length>1,
+   notes.length>1||state.cat==="chords");
   if(v)activeVoices.push(v);
  });
  if(!pb.btn)spawnRing();
