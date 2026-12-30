@@ -186,13 +186,16 @@
 })();
 </script>
 <meta name="color-scheme" content="light">
-<!-- App icon (2026-12-28, Avior): his sharp square crop of the blue
-     glove on the trumpet valves, from his Shopify files, full-bleed
-     square, not a circle, not the Play button and not a mockup.
-     assets/app-icon.png is that exact 1024x1024 file; the manifest
-     names that real file first, so Android Chrome can fetch the
-     icon itself when it installs the app, and still carries the
-     same square icon embedded at 192/512 for the single-file copy. -->
+<!-- App icon (2026-12-28, Avior; blackfix 2026-12-30): his sharp
+     square crop of the blue glove on the trumpet valves, from his
+     Shopify files, full-bleed square, not a circle, not the Play
+     button and not a mockup, with only the white crescent inside
+     the ring turned black. assets/app-icon.png is that exact
+     1024x1024 file; the manifest names that real file first, so
+     Android Chrome can fetch the icon itself when it installs the
+     app, and still carries the same square icon embedded at
+     192/512 for the single-file copy. The 240x240 share preview
+     below is cut from this same file. -->
 <link rel="icon" href="assets/app-icon.png">
 <link rel="manifest" href="assets/manifest.webmanifest">
 <script>
@@ -11882,7 +11885,30 @@ var INST_TRIM_DB=-0.5;
    their exact levels; if it still rattles, this
    trim is again the number, and if it now sounds
    small beside the pianos, it can rise half a
-   decibel at a time from here */
+   decibel at a time from here.
+   Then the Nylon Guitar at 200% started to distort
+   a little (Avior, 2026-12-30), and he then pinned
+   the edge down: at 140% the problem does not
+   happen, and maybe not at 150% either, but the
+   slider steps by twenty so he has no way to check
+   150. So the cure touches nothing at 140% and
+   below: same trim, same path, same level he
+   heard clean there, 100% and 120% included. Only
+   above 140% does its trim ease back (see
+   instLevelDb), 1.08dB a step against the 1.2944dB
+   a step the limiter drive and master add, so each
+   step above 140% still climbs a little, 0.21dB of
+   input instead of 1.29, and 200% lands at the
+   input level of about 150%, the level he reckons
+   is probably still clean, instead of shoving the
+   full three steps past 140 into the ceiling where
+   the slight distortion started. The volume
+   preview note, which takes no compensation on
+   Nylon, rides the same taper through playNote and
+   syncVolume. If 200% still distorts on his phone,
+   the 1.08 is the number to deepen toward the full
+   1.2944, which would hold 160 to 200 exactly at
+   the clean 140% level */
 var INST_LEVEL_DB={pianoC:0.15,pianoD:-0.7,
  steel:-5.7,nylon:-4.35,epiano:-5.2,bass:-2.9,
  wurlitzer:-2.75,wurlitzerBright:-1.9,cp80:-3.4};
@@ -11896,7 +11922,11 @@ var INST_LEVEL_DB={pianoC:0.15,pianoD:-0.7,
    cure above: above 100% they cancel most of the
    limiter drive for these three alone, holding
    them near their clean 100% level, and at and
-   below 100% they change nothing at all */
+   below 100% they change nothing at all. The
+   Nylon Guitar is not in this map: its clean edge
+   is 140%, not 100% (see above), so its taper
+   starts only above 140% and lives in instLevelDb
+   itself, leaving 140% and below exactly as heard */
 var INST_PUSH_TAPER_DB={epiano:6.6,cp80:2.6,
  wurlitzer:5.6,wurlitzerBright:6.6};
 /* the pianos above 120 (Avior, 2026-12-30: Piano A
@@ -11971,6 +12001,14 @@ function instLevelDb(){
  var taper=INST_PUSH_TAPER_DB[state.instrument];
  if(taper&&volumePct>100)
   v-=taper*(volumePct-100)/100;
+ /* Nylon Guitar: clean at 140%, slight distortion
+    at 200% (Avior, 2026-12-30, see INST_LEVEL_DB
+    above). Nothing at 140% and below moves; above
+    140% the trim eases back 1.08dB a step, so 200%
+    lands near the probably-clean 150% input level
+    while each step still climbs a little */
+ if(state.instrument==="nylon"&&volumePct>140)
+  v-=1.08*(volumePct-140)/20;
  if(state.instrument==="pianoC"||
     state.instrument==="pianoD"){
   v-=3+(state.instrument==="pianoD"?2:0);
@@ -13668,7 +13706,21 @@ function playNote(midi,when,gainScale,together,chordVoice){
     strikes over 8/12ms like the Electric Piano and
     Wurlitzers, the same raised cosine, so the attack
     lands whole and at once, with no pop to cover
-    because the head starts from silence.
+    because the head starts from silence. Then its
+    strum was not heard (Avior, 2026-12-30, see
+    stepPlayback): the softer 12ms together strike was
+    half of why, dulling each string's attack exactly
+    where the strum needs it to stand, and the summed
+    spike it guarded against no longer lands in one
+    instant once the strum spreads the notes
+    twenty-four milliseconds apart. Steel now strikes
+    over 8ms together as it does single, the same
+    raised cosine, so a strummed chord's strings are
+    each heard and a rolled progression chord, whose
+    notes land 185ms apart, simply speaks with the
+    single note's own attack; measured through the
+    exact chain the together peak and body stay beside
+    where they stood (see stepPlayback).
     Piano C and Piano D (2026-12-29) strike far faster
     than Piano A and B, measured on every sample:
     Piano C reaches -20dB of its peak at a median
@@ -13683,9 +13735,9 @@ function playNote(midi,when,gainScale,together,chordVoice){
   ?(together?0.007:0.004)
   :state.instrument==="pianoC"?(together?0.006:0.003)
   :state.instrument==="pianoD"?(together?0.009:0.005)
+  :state.instrument==="steel"?0.008
   :(state.instrument==="epiano"||state.instrument==="wurlitzer"||
-    state.instrument==="wurlitzerBright"||
-    state.instrument==="steel")?(together?0.012:0.008)
+    state.instrument==="wurlitzerBright")?(together?0.012:0.008)
   :(state.instrument==="pianoA")
    ?(together?0.028:0.016)
   :(together?0.038:0.024);
@@ -15866,20 +15918,47 @@ function stepPlayback(){
  if(pb.arp==="descending")notes.sort(function(a,b){return b-a;});
  /* a guitar chord played Together is strummed, the way a
     hand crosses the strings: low to high, fourteen
-    milliseconds a note (a touch more than the first ten,
-    at Avior's ear, 2026-12-30), so a four-note chord
-    speaks over forty-two milliseconds instead of landing
-    as one block. Only
-    Together, only the two guitars, Steel and Nylon:
-    Ascending and Descending keep their exact note pace,
-    the rolled progression chords keep their stagger, and
-    every other instrument's together chord lands exactly
-    as before. The strum is fixed, not scaled by the Speed
-    slider: it is the articulation, not the tempo, and it
-    sits well inside the chord's own duration, so no
-    timing, timer or status moves */
+    milliseconds a note on the Nylon Guitar (a touch more
+    than the first ten, at Avior's ear, 2026-12-30), so a
+    four-note chord speaks over forty-two milliseconds
+    instead of landing as one block. The Steel Guitar
+    takes twenty-four milliseconds a note (Avior, same
+    day: the strum done on the Nylon was not done on the
+    Steel). The fourteen was in the code for both, but
+    measured on the samples it only speaks on the Nylon:
+    each nylon sample carries its own slow, uneven start,
+    its envelope reaching -20dB of its peak anywhere from
+    about 2 to 42ms in depending on the pitch, so the
+    staggered starts spread the plucks further apart and
+    each finger attack is heard crossing the strings.
+    Every steel root starts the same way, onset at about
+    5 to 8ms and -6dB of peak by about 10ms, so at
+    fourteen milliseconds a note, under the softer
+    together strike it then took, the attacks overlapped
+    into one block and no strum was heard. At
+    twenty-four a four-note steel chord speaks over
+    seventy-two milliseconds, still one chord and well
+    inside the rolled progression pace, and its together
+    strike sharpens to the single note's own in playNote
+    so each string's attack stands. Measured offline
+    through the exact chain, together chords low and mid
+    at 100% and 200%: the peak rises only to 0.93-0.95
+    at 100% with no sample past 0.95, the samples past
+    0.95 at 200% stay beside where they stood, and the
+    body moves by at most two tenths of a decibel, so
+    the wider strum buys its audibility with spread,
+    not level. Only Together, only the two guitars,
+    Steel and Nylon: Ascending and Descending keep their
+    exact note pace, the rolled progression chords keep
+    their stagger, and every other instrument's together
+    chord lands exactly as before. The strum is fixed,
+    not scaled by the Speed slider: it is the
+    articulation, not the tempo, and it sits well inside
+    the chord's own duration, so no timing, timer or
+    status moves */
  var strum=state.dir==="together"&&!pb.arp&&notes.length>1&&
   (state.instrument==="steel"||state.instrument==="nylon");
+ var strumStep=state.instrument==="steel"?0.024:0.014;
  if(strum)notes.sort(function(a,b){return a-b;});
  /* notes sounding together share headroom, rolled chords
     included, because rolled notes keep ringing together
@@ -15923,7 +16002,7 @@ function stepPlayback(){
      185ms a note at 1.0x, straight-scaled by the slider */
   var when=AC.currentTime+
    (pb.i===0&&pb.firstDelay?pb.firstDelay:(hadVoices?0.045:0.02))+
-   (pb.arp?i*0.185/state.speed:strum?i*0.014:0);
+   (pb.arp?i*0.185/state.speed:strum?i*strumStep:0);
   /* chordVoice marks the notes of a chord for the
      piano low-tail shelf in playNote: together and
      rolled notes, and every note of a Chords
@@ -17476,11 +17555,12 @@ function syncVolume(fromInput){
     exactly the new drive */
  if(instTrim)instTrim.gain.setTargetAtTime(
   Math.pow(10,(INST_TRIM_DB+limiterDriveDb())/20),AC.currentTime,0.045);
- /* the pushed Electric Piano and Wurlitzers taper
-    their extra trim back above 100% (see
-    instLevelDb), on the same glide, so a ringing
-    note and the reference note are held at the
-    pushed-but-clean level for the percent shown */
+ /* the pushed Electric Piano and Wurlitzers and
+    the CP80 taper their trim back above 100%, and
+    the Nylon Guitar above 140% (see instLevelDb),
+    on the same glide, so a ringing note and the
+    reference note are held at the clean level for
+    the percent shown */
  if(instLevelTrim)instLevelTrim.gain.setTargetAtTime(
   Math.pow(10,instLevelDb()/20),AC.currentTime,0.045);
  /* while the volume card is open or its note is
