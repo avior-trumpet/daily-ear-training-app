@@ -10900,6 +10900,32 @@ body.no-haptic #vibToggle .haptic-overlay{pointer-events:auto}
 @media (max-width:380px){
  .timerreplica button{font-size:12.5px}}
 .tourtimerseg span{font-size:13.5px}
+
+/* ===== 2026-12-30, the logo is out of the top blur strip =====
+   Avior: the blur in the very top strip of the screen is
+   nice for what has already scrolled up under it, but it
+   is on from the start and blurs the logo. That strip is
+   the phone's own scroll-edge blur over the status area,
+   not anything drawn in the page: there is no blur layer
+   over the header in this file. The page runs under that
+   strip because the viewport is viewport-fit=cover, and
+   the header sat inside it from the first moment, with
+   only the 7px top padding and no safe-area inset at
+   all, so the logo, the gear and the speaker were blurred
+   before any scrolling happened. The earlier top-edge
+   colour fix only matched the strip's colour to the page;
+   it never moved the header out of the strip. Now the
+   page top carries the phone's own top safe-area inset
+   on top of the same 7px, divided by --appzoom the same
+   way the sheet heights already divide it, so the header
+   starts below the strip and the logo is sharp at rest,
+   while anything scrolled up still passes under the strip
+   and blurs there exactly as he liked. Where the phone
+   reports no top inset, desktop and the audit included,
+   the padding is the same 7px as before and nothing
+   moves. Deleting this block restores the old top. */
+.wrap{padding-top:calc(7px +
+ env(safe-area-inset-top,0px)/var(--appzoom,1))}
 </style>
 </head>
 <body>
