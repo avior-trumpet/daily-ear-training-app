@@ -11096,6 +11096,36 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
  </section>
 
  <section class="setcard">
+  <h3 data-i18n="LANGUAGE">LANGUAGE</h3>
+  <p class="setdesc" data-i18n="Choose the language of the app.">Choose the language of the app.</p>
+  <button type="button" class="langtoggle" id="langToggle" aria-expanded="false" aria-controls="langPanel"><span id="langCurrent">🇺🇸 English</span><span class="langchev" aria-hidden="true">▾</span></button>
+  <div class="langpanel" id="langPanel">
+   <div class="seg langseg" id="langSeg" role="group" aria-label="Language">
+    <button type="button" class="sel" data-lang="en" aria-pressed="true">🇺🇸 English</button>
+    <button type="button" data-lang="es" aria-pressed="false">🇪🇸 Español</button>
+    <button type="button" data-lang="pt" aria-pressed="false">🇧🇷 Português</button>
+    <button type="button" data-lang="he" aria-pressed="false">🇮🇱 עברית</button>
+    <button type="button" data-lang="fr" aria-pressed="false">🇫🇷 Français</button>
+    <button type="button" data-lang="de" aria-pressed="false">🇩🇪 Deutsch</button>
+    <button type="button" data-lang="it" aria-pressed="false">🇮🇹 Italiano</button>
+    <button type="button" data-lang="ru" aria-pressed="false">🇷🇺 Русский</button>
+    <button type="button" data-lang="ar" aria-pressed="false">🇸🇦 العربية</button>
+    <button type="button" data-lang="nl" aria-pressed="false">🇳🇱 Nederlands</button>
+    <button type="button" data-lang="ja" aria-pressed="false">🇯🇵 日本語</button>
+    <button type="button" data-lang="ko" aria-pressed="false">🇰🇷 한국어</button>
+    <button type="button" data-lang="zh" aria-pressed="false">🇨🇳 中文</button>
+    <button type="button" data-lang="tr" aria-pressed="false">🇹🇷 Türkçe</button>
+    <button type="button" data-lang="pl" aria-pressed="false">🇵🇱 Polski</button>
+    <button type="button" data-lang="uk" aria-pressed="false">🇺🇦 Українська</button>
+    <button type="button" data-lang="el" aria-pressed="false">🇬🇷 Ελληνικά</button>
+    <button type="button" data-lang="hi" aria-pressed="false">🇮🇳 हिन्दी</button>
+    <button type="button" data-lang="id" aria-pressed="false">🇮🇩 Indonesia</button>
+    <button type="button" data-lang="vi" aria-pressed="false">🇻🇳 Tiếng Việt</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="setcard">
   <h3>SOUND</h3>
   <p class="setdesc">Choose the instrument you hear in every exercise. Tap one to hear it.</p>
   <div class="seg soundseg" id="instrumentSeg" role="group" aria-label="Instrument">
@@ -11226,35 +11256,6 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
  </section>
 
 
- <section class="setcard">
-  <h3 data-i18n="LANGUAGE">LANGUAGE</h3>
-  <p class="setdesc" data-i18n="Choose the language of the app.">Choose the language of the app.</p>
-  <button type="button" class="langtoggle" id="langToggle" aria-expanded="false" aria-controls="langPanel"><span id="langCurrent">🇺🇸 English</span><span class="langchev" aria-hidden="true">▾</span></button>
-  <div class="langpanel" id="langPanel">
-   <div class="seg langseg" id="langSeg" role="group" aria-label="Language">
-    <button type="button" class="sel" data-lang="en" aria-pressed="true">🇺🇸 English</button>
-    <button type="button" data-lang="es" aria-pressed="false">🇪🇸 Español</button>
-    <button type="button" data-lang="pt" aria-pressed="false">🇧🇷 Português</button>
-    <button type="button" data-lang="he" aria-pressed="false">🇮🇱 עברית</button>
-    <button type="button" data-lang="fr" aria-pressed="false">🇫🇷 Français</button>
-    <button type="button" data-lang="de" aria-pressed="false">🇩🇪 Deutsch</button>
-    <button type="button" data-lang="it" aria-pressed="false">🇮🇹 Italiano</button>
-    <button type="button" data-lang="ru" aria-pressed="false">🇷🇺 Русский</button>
-    <button type="button" data-lang="ar" aria-pressed="false">🇸🇦 العربية</button>
-    <button type="button" data-lang="nl" aria-pressed="false">🇳🇱 Nederlands</button>
-    <button type="button" data-lang="ja" aria-pressed="false">🇯🇵 日本語</button>
-    <button type="button" data-lang="ko" aria-pressed="false">🇰🇷 한국어</button>
-    <button type="button" data-lang="zh" aria-pressed="false">🇨🇳 中文</button>
-    <button type="button" data-lang="tr" aria-pressed="false">🇹🇷 Türkçe</button>
-    <button type="button" data-lang="pl" aria-pressed="false">🇵🇱 Polski</button>
-    <button type="button" data-lang="uk" aria-pressed="false">🇺🇦 Українська</button>
-    <button type="button" data-lang="el" aria-pressed="false">🇬🇷 Ελληνικά</button>
-    <button type="button" data-lang="hi" aria-pressed="false">🇮🇳 हिन्दी</button>
-    <button type="button" data-lang="id" aria-pressed="false">🇮🇩 Indonesia</button>
-    <button type="button" data-lang="vi" aria-pressed="false">🇻🇳 Tiếng Việt</button>
-   </div>
-  </div>
- </section>
 
  <section class="setcard">
   <h3 data-i18n="INSTALL THE APP">INSTALL THE APP</h3>
@@ -13718,6 +13719,7 @@ function playNote(midi,when,gainScale,together,chordVoice){
     Steel and Nylon already shared headroom at the same
     rate before, so their lift, single and together alike,
     is unchanged */
+ var steelLoopT=null;
  if(state.instrument==="pianoA"||
     state.instrument==="pianoC"||state.instrument==="pianoD"||
     state.instrument==="steel"||state.instrument==="nylon"||
@@ -13855,6 +13857,45 @@ function playNote(midi,when,gainScale,together,chordVoice){
     target*Math.pow(10,
      Math.min(14,(midi-74)*1.1)/20),
     when+1.6,0.5);
+  if(state.instrument==="steel"){
+   /* the loop tail (Avior, 2026-12-30: a few seconds in,
+      already in the fade-out, the Steel suddenly changes
+      into an unclear mechanical, digital sound). Measured
+      on the ten files, he is right and it is the baked
+      loop: each FluidR3 sample ends in a tiny loop
+      segment, 7 to 49ms, repeated to seven seconds.
+      Before that point the string decays naturally, its
+      high harmonics falling fastest; from the loop point
+      the timbre freezes and the level falls at only
+      2.5dB a second, so the tail stops decaying like a
+      guitar and settles into a frozen drone. The band
+      above 4kHz jumps up by 10 to 25dB relative to the
+      whole note at the loop point on most roots (E2 at
+      5.0s, A2 at 3.0, D3 at 4.2, G3 at 2.5, B4 at 1.6,
+      E5 at 1.2), which is the sudden bright mechanical
+      change he hears inside the fade. So from each
+      root's own loop point, at its played pitch, the
+      tail eases down a further 11dB with a 0.55s time
+      constant, resuming a natural decay instead of
+      settling into the loop, and the lowpass in the
+      routing below glides down over the same stretch so
+      the frozen high harmonics never step forward. The
+      C6 Extension sample loops from 0.44s, before any
+      fade, so its tail treatment starts at 1.05s
+      instead, where the other roots are treated. The
+      attack, the body, the lift and the first ring are
+      exactly as approved; a preview, release or cut fade
+      scheduled later still lands on top of this */
+   var steelLoop={40:4.95,45:2.978,50:4.221,55:2.555,
+    59:2.671,64:1.463,69:1.548,71:1.606,76:1.218,
+    84:0.443}[best];
+   steelLoopT=steelLoop?steelLoop/src.playbackRate.value:null;
+   if(best===84)steelLoopT=Math.max(steelLoopT||0,1.05);
+   if(steelLoopT)
+    g.gain.setTargetAtTime(
+     target*Math.pow(10,(liftDb-11)/20),
+     when+steelLoopT,0.55);
+  }
   if(state.instrument==="nylon")
    /* the top nylon samples simply end, a note above
       C5 gone inside two seconds however hard it is
@@ -14088,6 +14129,35 @@ function playNote(midi,when,gainScale,together,chordVoice){
      Their sustain lift above and their attack are
      exactly as they were */
   g.connect(pianoBus||instTrim||masterGain);
+ }else if(state.instrument==="steel"&&steelLoopT){
+  /* the other half of the loop-tail treatment above:
+     a lowpass that stands open at 15kHz through the
+     attack and the body, so nothing approved changes,
+     then glides down from about a second before the
+     root's loop point, so by the time the frozen loop
+     arrives its high harmonics are already gone and
+     the tail has dulled the way a real string dulls,
+     instead of those harmonics stepping forward
+     inside the fade. The glide starts early because
+     the band above 4kHz jumps 10 to 25dB at the loop
+     point: a filter arriving only at the loop point
+     would still let most of that step through. What
+     it removes on the way down is already 30dB or
+     more under the note, so the body keeps its exact
+     approved level and only the tail's colour moves.
+     The resting cutoff follows the pitch, about six
+     times the fundamental, between 700Hz and 1.7kHz,
+     so a low string's tail settles to its low
+     harmonics and a high note keeps its own */
+  var steelLp=AC.createBiquadFilter();
+  steelLp.type="lowpass";steelLp.Q.value=0.5;
+  var steelFund=440*Math.pow(2,(midi-69)/12);
+  steelLp.frequency.setValueAtTime(15000,when);
+  steelLp.frequency.setTargetAtTime(
+   Math.max(700,Math.min(1700,steelFund*6)),
+   when+Math.max(0.65,steelLoopT-0.9),0.22);
+  g.connect(steelLp);
+  steelLp.connect(pianoBus||instTrim||masterGain);
  }else{
   g.connect(pianoBus||instTrim||masterGain);
  }
@@ -14898,7 +14968,11 @@ function strikeVolumeNote(){
   volPreviewVoice=v;
   /* left ringing until the next step restrikes it, or, if the
      slider stops here, a soft decay away after a second and
-     a half */
+     a half. The fade cancels playNote's pre-scheduled tail
+     automation from its start on, exactly as the instrument
+     preview does (see previewInstrument), so no tail event
+     can pull the gain back up inside this decay */
+  v.gain.gain.cancelScheduledValues(t+1.5);
   v.gain.gain.setTargetAtTime(0.0001,t+1.5,0.18);
   try{v.src.stop(t+2.4);}catch(e){}
  }
@@ -15216,7 +15290,19 @@ function letRing(voices,dur){
    send is still at zero, disconnecting seconds after
    it closed, so neither can click */
 function connectRelease(){
- if(!releaseWet||!releaseDest||releaseConnected)return;
+ if(!releaseWet||!releaseDest)return;
+ /* the wet level stands at its exact 0.55 whenever the
+    room opens: leaving the app fades it to silence (see
+    cutSoundOnLeave), and that fade must never leave the
+    room muted for the rest of the session. Restoring it
+    here is silent, because the send is still closed at
+    this moment and only opens after this call */
+ try{
+  var wp=releaseWet.gain;
+  wp.cancelScheduledValues(AC.currentTime);
+  wp.setValueAtTime(0.55,AC.currentTime);
+ }catch(e){}
+ if(releaseConnected)return;
  try{releaseWet.connect(releaseDest);releaseConnected=true;}
  catch(e){}
 }
@@ -15625,6 +15711,35 @@ function cutSoundOnLeave(){
  pausePlayback(0.09);
  stopSound(0.09);
  cutPreviewVoices(0.09);
+ /* the release room's wet tail is cut too (Avior,
+    2026-12-30, again: leaving the home-screen copy,
+    the play does not stop at once). Closing the send
+    in stopSound only stops new sound entering the
+    room; what is already inside the convolver kept
+    ringing out through the wet gain for a second or
+    more, in the background state he described. Now
+    the wet gain itself fades to silence over the
+    same 90ms and the room disconnects, so leaving
+    lands on real silence at once. The wet level is
+    restored the next time the room opens (see
+    connectRelease), while the send is still closed,
+    so the room sounds exactly as approved on return */
+ if(AC&&releaseWet&&releaseConnected){
+  try{
+   var wp=releaseWet.gain,t=AC.currentTime;
+   if(wp.cancelAndHoldAtTime)wp.cancelAndHoldAtTime(t);
+   else{wp.cancelScheduledValues(t);
+    wp.setValueAtTime(wp.value,t);}
+   wp.setTargetAtTime(0,t,0.03);
+  }catch(e){}
+  clearTimeout(releaseOffTimer);
+  releaseOffTimer=setTimeout(function(){
+   releaseOffTimer=null;
+   if(!releaseWet||!releaseConnected)return;
+   try{releaseWet.disconnect();}catch(e){}
+   releaseConnected=false;
+  },180);
+ }
 }
 window.addEventListener("blur",cutSoundOnLeave);
 window.addEventListener("pagehide",cutSoundOnLeave);
@@ -18296,6 +18411,26 @@ function previewInstrument(){
   var v=playNote(m,t,Math.pow(10,-2/20));
   if(!v)return;
   instrumentPreviewVoices.push(v);
+  /* the fade must own the gain from its start on
+     (Avior, 2026-12-30: the Steel, already in its
+     fade-out, suddenly changed into an unclear
+     mechanical sound). playNote pre-schedules the
+     Steel loop-tail drop on this same gain at the
+     root's loop point, 2.52s for this preview
+     pitch, as an absolute target only 8.6dB under
+     the note's level; inserted after this fade
+     without cancelling it, that event pulled the
+     gain back up from some 30dB under the note to
+     15dB under it before the stop at 2.8s, the
+     frozen loop resurging inside the fade and then
+     cut dead. Cancelling every event from the
+     fade's start removes the tail drop (and the
+     sample-end fade) so the preview only ever
+     decays; the attack, lift and level before the
+     fade are exactly as they were, and the same
+     cancellation keeps the other instruments'
+     pre-scheduled tails from resurging here too */
+  v.gain.gain.cancelScheduledValues(t+1.7);
   v.gain.gain.setTargetAtTime(0.0001,t+1.7,0.22);
   try{v.src.stop(t+2.8);}catch(e){}
  });
