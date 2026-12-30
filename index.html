@@ -190,7 +190,9 @@
      glove on the trumpet valves, from his Shopify files, full-bleed
      square, not a circle, not the Play button and not a mockup.
      assets/app-icon.png is that exact 1024x1024 file; the manifest
-     carries the same square icon embedded at 192/512. -->
+     names that real file first, so Android Chrome can fetch the
+     icon itself when it installs the app, and still carries the
+     same square icon embedded at 192/512 for the single-file copy. -->
 <link rel="icon" href="assets/app-icon.png">
 <link rel="manifest" href="assets/manifest.webmanifest">
 <script>
@@ -12488,7 +12490,16 @@ function clearOldSampleCaches(){
   }).catch(function(){});
  }catch(e){}
 }
-var audioPrimed=false,queuedClick=false;
+/* audioEverUnlocked remembers that a tap has already asked
+   for sound once, separately from audioPrimed, which the
+   state change in ensureAudioContext clears whenever the
+   phone suspends the context. The return-to-app handlers
+   below ask through the remembered flag: gating them on
+   audioPrimed meant they never asked exactly when the
+   context had been suspended, on Android after the app
+   sat in the background or lost audio focus to a call or
+   another app, as on iPhone after an interruption */
+var audioPrimed=false,audioEverUnlocked=false,queuedClick=false;
 /* the little room the last note rings into when an exercise
    ends (Avior, 2026-12-28): a short generated impulse, about
    a second, energy-normalised so its level is predictable
@@ -12981,8 +12992,47 @@ function ensureAudioContext(){
    gesture is what unlocks iPhone audio; every kind of tap
    counts, so the clicks work from the very first press too,
    not only after Play has been pressed once. */
+/* a context the phone will not wake is dropped whole and
+   rebuilt, exactly as a closed one already was in
+   ensureAudioContext; the decoded samples and clicks are
+   kept and play in the new context, and no level, note or
+   timing changes */
+function dropAudioContext(){
+ var dead=AC;
+ AC=null;masterGain=null;pianoBus=null;pianoABBus=null;
+ pianoCIn=null;pianoDIn=null;epIn=null;epPresence=null;
+ bassIn=null;bassBus=null;
+ instTrim=null;instLevelTrim=null;volPreviewGain=null;
+ releaseSend=null;releaseWet=null;
+ releaseDest=null;releaseConnected=false;audioPrimed=false;
+ try{if(dead&&dead.close)dead.close().catch(function(){});}
+ catch(e){}
+ ensureAudioContext();
+}
+var resumeAskedFor=null,resumeAskedAt=0;
 function unlockAudio(){
  ensureAudioContext();
+ audioEverUnlocked=true;
+ /* Avior, 2026-12-30, again: no sound at all, exercise
+    after exercise running in silence on the phone. The
+    rebuild below only fires when resume() settles without
+    reaching "running"; iOS also leaves an interrupted
+    context whose resume() never settles at all, so the
+    cap expired, the exercise started on a frozen clock,
+    and every later tap asked the same dead context again,
+    for good. So a context that was already asked, more
+    than a moment ago, and still is not running is dropped
+    and rebuilt right here, inside this tap, before the
+    prime and the resume below; the several unlock calls
+    one tap makes (touchstart, pointerdown, click) all
+    land within milliseconds, so only a genuinely later
+    tap rebuilds, never the same press twice. This does
+    not touch the silent switch: with no playback
+    declaration, by Avior's decision, the switch can
+    still mute the home-screen copy */
+ if(AC.state!=="running"&&resumeAskedFor===AC&&
+    Date.now()-resumeAskedAt>900)
+  dropAudioContext();
  if(!audioPrimed){
   audioPrimed=true;
   var b=AC.createBuffer(1,2205,22050),src=AC.createBufferSource();
@@ -13002,6 +13052,7 @@ function unlockAudio(){
     clock, so if the phone lets the sound out a moment
     later they still land, and the next tap asks again */
  var resumed;
+ resumeAskedFor=AC;resumeAskedAt=Date.now();
  try{resumed=AC.resume();}catch(e){return Promise.resolve();}
  if(!resumed||!resumed.then)return Promise.resolve();
  return Promise.race([
@@ -13025,27 +13076,20 @@ function unlockAudio(){
      was in ensureAudioContext; the decoded samples and
      clicks are kept and play in the new context, and
      no level, note or timing changes. A resume still
-     pending at the cap is left alone, as before, and
-     the next tap asks again. This does not touch the
+     pending at the cap is left alone for this press, and
+     the next tap rebuilds it instead (see above). This
+     does not touch the
      silent switch: with no playback declaration, by
      Avior's decision, the switch can still mute the
      home-screen copy */
   if(!settled||!AC||AC.state==="running"||
      AC.state==="closed")return;
-  var dead=AC;
-  AC=null;masterGain=null;pianoBus=null;pianoABBus=null;
-  pianoCIn=null;pianoDIn=null;epIn=null;epPresence=null;
-  bassIn=null;bassBus=null;
-  instTrim=null;instLevelTrim=null;volPreviewGain=null;
-  releaseSend=null;releaseWet=null;
-  releaseDest=null;releaseConnected=false;audioPrimed=false;
-  try{if(dead.close)dead.close().catch(function(){});}
-  catch(e){}
-  ensureAudioContext();
+  dropAudioContext();
   audioPrimed=true;
   var b=AC.createBuffer(1,2205,22050),src=AC.createBufferSource();
   src.buffer=b;src.connect(masterGain);src.start(0);
   var again;
+  resumeAskedFor=AC;resumeAskedAt=Date.now();
   try{again=AC.resume();}catch(e){return;}
   if(!again||!again.then)return;
   return Promise.race([
@@ -13057,13 +13101,21 @@ function unlockAudio(){
 /* coming back to the app after an interruption: ask for
    the sound back at once, so the first tap is not spent
    only on waking the context. If the phone insists on a
-   tap, the tap handlers below ask again there */
+   tap, the tap handlers below ask again there. Android
+   included (Avior, 2026-12-30: make sure on Android too):
+   Chrome there suspends the context in the background and
+   on audio-focus loss, and a page restored from the back
+   cache can come back with a suspended context as well,
+   so both handlers ask through audioEverUnlocked, which
+   a suspension does not clear */
 document.addEventListener("visibilitychange",function(){
- if(!document.hidden&&AC&&audioPrimed&&AC.state!=="running")
+ if(!document.hidden&&AC&&audioEverUnlocked&&
+    AC.state!=="running")
   unlockAudio();
 });
 window.addEventListener("pageshow",function(){
- if(AC&&audioPrimed&&AC.state!=="running")unlockAudio();
+ if(AC&&audioEverUnlocked&&AC.state!=="running")
+  unlockAudio();
 });
 document.addEventListener("touchstart",unlockAudio,{passive:true});
 document.addEventListener("touchend",unlockAudio,{passive:true});
@@ -13172,6 +13224,27 @@ function loadSamplesForNotes(key,midis){
  });
  loadSamples(key);
  return Promise.all(jobs);
+}
+/* Avior, 2026-12-30: exercises ran in complete silence,
+   countdown and all, with nothing on screen saying why.
+   If the samples an exercise needs never arrive (a dropped
+   connection, a file the phone cannot fetch), playNote
+   simply has nothing to play, yet the exercise still
+   "played" and the timer still ran. So the needed samples
+   get one more full try, and the caller is told plainly
+   whether every one of them is really here before any
+   note is scheduled */
+function loadNotesReady(key,midis){
+ var inst=INSTRUMENTS[key]||curInstrument();
+ function missing(){
+  return midis.some(function(midi){
+   return !inst.buffers[nearestSampleMidi(inst,midi)];});
+ }
+ return loadSamplesForNotes(key,midis).then(function(){
+  if(!missing())return true;
+  return loadSamplesForNotes(key,midis).then(function(){
+   return !missing();});
+ });
 }
 function loadSamples(key){
  var inst=INSTRUMENTS[key]||curInstrument();
@@ -15475,10 +15548,20 @@ function previewItem(idx,btn){
  playbackPending=true;previewPending=true;
  var root=state.question?state.question.root:rootMidi();
  var ev=eventsForItem(idx,root);
- loadSamplesForNotes(state.instrument,notesOfEvents(ev))
-  .then(function(){return unlockAudio();}).then(function(){
+ loadNotesReady(state.instrument,notesOfEvents(ev))
+  .then(function(ready){
+   return unlockAudio().then(function(){return ready;});
+  }).then(function(ready){
   if(gen!==playbackGen||!playbackPending)return;
   playbackPending=false;previewPending=false;
+  /* samples here but the context never reached running
+     is silence too, on Android as on iPhone: say so and
+     let the next tap resume or rebuild it in the gesture,
+     instead of previewing over a frozen clock */
+  if(!ready||!AC||AC.state!=="running"){
+   setStatus("Sound didn't load — tap Play again","bad");
+   return;
+  }
   startPlayback(ev,btn,null,previewDelay(cutAt));
  });
 }
@@ -15505,10 +15588,16 @@ function previewExample(card,kind){
   ev=state.dir==="together"?[seq]
    :state.dir==="descending"?[[seq[1]],[seq[0]]]:[[seq[0]],[seq[1]]];
  }
- loadSamplesForNotes(state.instrument,notesOfEvents(ev))
-  .then(function(){return unlockAudio();}).then(function(){
+ loadNotesReady(state.instrument,notesOfEvents(ev))
+  .then(function(ready){
+   return unlockAudio().then(function(){return ready;});
+  }).then(function(ready){
   if(gen!==playbackGen||!playbackPending)return;
   playbackPending=false;previewPending=false;
+  if(!ready||!AC||AC.state!=="running"){
+   setStatus("Sound didn't load — tap Play again","bad");
+   return;
+  }
   startPlayback(ev,card,null,previewDelay(cutAt));
  });
 }
@@ -15540,10 +15629,26 @@ function playQuestion(firstDelay){
   setStatus("Loading sound…","");
  var gen=++playbackGen;
  playbackPending=true;
- loadSamplesForNotes(state.instrument,notesOfEvents(ev))
-  .then(function(){return unlockAudio();}).then(function(){
+ loadNotesReady(state.instrument,notesOfEvents(ev))
+  .then(function(ready){
+   return unlockAudio().then(function(){return ready;});
+  }).then(function(ready){
   if(gen!==playbackGen||!playbackPending)return;
   playbackPending=false;
+  if(!ready||!AC||AC.state!=="running"){
+   /* no sample, no fake exercise: say so where Listen
+      would have stood, and leave Play ready to try again
+      instead of running the countdown over silence. The
+      same holds when the samples are here but the context
+      never reached running, on Android after background
+      or audio-focus suspension, or on an auto-next start
+      with no tap to wake it: notes scheduled on a frozen
+      clock would still run the timer over silence, so the
+      exercise waits for a tap, and that tap resumes or
+      rebuilds the context inside the gesture */
+   setStatus("Sound didn't load — tap Play again","bad");
+   return;
+  }
   state.played=true;
   $("playBtn").classList.add("playing");
   setStatus("Listen…","");
@@ -20045,9 +20150,22 @@ window.addEventListener("appinstalled",function(){
    itself and deleting and re-adding it is not needed.
    The same check runs when the copy comes back to the
    front, which is when a resumed old copy shows. A
-   failed check changes nothing */
+   failed check changes nothing. Android included
+   (Avior, 2026-12-30): navigator.standalone is an iPhone
+   flag and is never true on Android, where the installed
+   copy reports itself through the display-mode instead,
+   so gating on the iPhone flag alone left an installed
+   Android copy on its old version for good, silent bug
+   and all. Either sign of an installed copy now runs the
+   same check; a browser tab and the Muse preview report
+   neither and stay untouched */
 (function(){
- if(window.navigator.standalone!==true)return;
+ var installed=window.navigator.standalone===true||
+  (window.matchMedia&&
+   (matchMedia("(display-mode: standalone)").matches||
+    matchMedia("(display-mode: fullscreen)").matches||
+    matchMedia("(display-mode: minimal-ui)").matches));
+ if(!installed)return;
  var KEY="daily-ear-page-tag",checking=false;
  function check(){
   if(checking||!window.fetch)return;
