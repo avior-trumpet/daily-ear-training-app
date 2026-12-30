@@ -229,6 +229,11 @@
    }
   }catch(e){}
  }
+ /* the home-screen copy also gets a class on <html>, so the
+    top-edge strip at the end of the style can key off it even
+    where the display-mode media query alone would miss it */
+ if(installed())
+  document.documentElement.classList.add("standalone");
  lockPortrait();
  window.addEventListener("pointerdown",lockPortrait,{once:true});
 })();
@@ -10901,34 +10906,71 @@ body.no-haptic #vibToggle .haptic-overlay{pointer-events:auto}
  .timerreplica button{font-size:12.5px}}
 .tourtimerseg span{font-size:13.5px}
 
-/* ===== 2026-12-30, the logo is out of the top blur strip =====
-   Avior: the blur in the very top strip of the screen is
-   nice for what has already scrolled up under it, but it
-   is on from the start and blurs the logo. That strip is
-   the phone's own scroll-edge blur over the status area,
-   not anything drawn in the page: there is no blur layer
-   over the header in this file. The page runs under that
-   strip because the viewport is viewport-fit=cover, and
-   the header sat inside it from the first moment, with
-   only the 7px top padding and no safe-area inset at
-   all, so the logo, the gear and the speaker were blurred
-   before any scrolling happened. The earlier top-edge
-   colour fix only matched the strip's colour to the page;
-   it never moved the header out of the strip. Now the
-   page top carries the phone's own top safe-area inset
-   on top of the same 7px, divided by --appzoom the same
-   way the sheet heights already divide it, so the header
-   starts below the strip and the logo is sharp at rest,
-   while anything scrolled up still passes under the strip
-   and blurs there exactly as he liked. Where the phone
-   reports no top inset, desktop and the audit included,
-   the padding is the same 7px as before and nothing
-   moves. Deleting this block restores the old top. */
+/* ===== 2026-12-30, the top blur strip is switched off =====
+   Avior, after the safe-area padding below it changed
+   nothing on his phone, even from a fresh home-screen
+   copy: the blur is on from the start and blurs the logo,
+   the tutorial opening makes it disappear, and leaving
+   the tutorial brings it back. That is iOS 26's own
+   scroll-edge effect in the installed home-screen app,
+   not anything drawn in this file: the system paints a
+   progressive blur over roughly the top 40pt of the page,
+   under the status bar, whether anything has scrolled or
+   not. The earlier fix could not work, because with the
+   default status-bar style this page already uses, the
+   web view starts below the status bar and
+   env(safe-area-inset-top) reports 0, so the padding it
+   added was exactly nothing. The tutorial clue is the
+   tell: its full-screen fixed dim layer qualifies as a
+   top edge of its own, so the system drops the blur while
+   it is open and restores it when it closes.
+   WebKit drops the effect for good when the top edge of
+   the page hit-tests to a fixed, full-width, opaque box
+   taller than 10px, with no backdrop-filter, and then
+   paints the status strip flat in that box's colour
+   instead. So the installed app, and only the installed
+   app, now carries exactly that box: .topedge, 12px of
+   the same cream as the status strip and theme colour,
+   pinned to the very top, with the same 12px added to
+   the page's top padding so the header sits below it and
+   nothing moves under it at rest. The price is stated
+   plainly: what scrolls up now slides under that flat
+   cream strip instead of blurring, because the blur and
+   the sharp logo cannot both be had; the logo, the gear
+   and the speaker are sharp from the first moment. The
+   strip sits under the sheet dimmer and the tutorial
+   (z-index 15, below their 20 and 40), so those still
+   dim the whole screen evenly, and a drag that starts on
+   the strip still scrolls the page (touch-action:pan-y).
+   The Select warning pill drops below the strip in the
+   installed app, so its brief appearance at the top
+   centre cannot take the top edge away and flash the
+   blur back. In a browser tab, on desktop and in the
+   audit there is no strip and the top padding is the
+   same 7px plus whatever inset the phone reports, as
+   before. Deleting this block and the .topedge div
+   restores the old top, blur included. */
 .wrap{padding-top:calc(7px +
  env(safe-area-inset-top,0px)/var(--appzoom,1))}
+.topedge{display:none}
+@media (display-mode:standalone){
+ .topedge{display:block;position:fixed;top:0;left:0;right:0;
+  z-index:15;height:calc(12px/var(--appzoom,1));
+  background-color:#f3e4cc;touch-action:pan-y}
+ .wrap{padding-top:calc(7px + 12px/var(--appzoom,1) +
+  env(safe-area-inset-top,0px)/var(--appzoom,1))}
+ #selectWarn{top:calc(12px/var(--appzoom,1))}}
+html.standalone .topedge{display:block;position:fixed;top:0;
+ left:0;right:0;z-index:15;height:calc(12px/var(--appzoom,1));
+ background-color:#f3e4cc;touch-action:pan-y}
+html.standalone .wrap{padding-top:calc(7px +
+ 12px/var(--appzoom,1) +
+ env(safe-area-inset-top,0px)/var(--appzoom,1))}
+html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
 </style>
 </head>
 <body>
+<div class="topedge" aria-hidden="true"></div>
 <div class="wrap">
  <header>
   <button class="iconbtn" id="gearBtn" aria-label="Settings"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#a34d08" stroke-width="2.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.4" fill="#fdf6e9"/><path d="M12 4.6v2.6M12 16.8v2.6M4.6 12h2.6M16.8 12h2.6M6.8 6.8l1.8 1.8M15.4 15.4l1.8 1.8M17.2 6.8l-1.8 1.8M8.6 15.4l-1.8 1.8"/></svg></button>
@@ -11856,12 +11898,84 @@ var INST_LEVEL_DB={pianoC:0.15,pianoD:-0.7,
    below 100% they change nothing at all */
 var INST_PUSH_TAPER_DB={epiano:6.6,cp80:2.6,
  wurlitzer:5.6,wurlitzerBright:6.6};
+/* the pianos above 120 (Avior, 2026-12-30: Piano A
+   sounds good at 120 and not good at 140, Piano B
+   already not good at 140; if nothing crosses a
+   threshold, why). Something does cross thresholds,
+   two of them: the final limiter at -4dB and the
+   soft ceiling bending from 0.95 of full scale.
+   Earlier checks read the peak alone, and the peak
+   never passes 0.98, so they called it clean; what
+   grows is how much of the waveform is bent. Each
+   step above 100 drives the limiter 1.2944dB harder
+   (1.1dB of limiter drive plus 0.1944dB of master,
+   see limiterDriveDb and volumeGain), and measured
+   offline through the exact chain, warm, the samples
+   past 0.95 on a mid chord go Piano A 102 at 120 to
+   194 at 140 and 880 at 200, Piano B 139 to 215 and
+   506, low chords and single notes the same shape,
+   for only about a quarter decibel more body a step.
+   The volume reference note is the worst of it: its
+   compensation sits after the limiter (see
+   VOL_PREVIEW_DB_PER_STEP), so at 140 it shoves an
+   already ceiling-high peak straight into the bend,
+   1626 samples past 0.95 on Piano A against 80 for
+   the same note in an exercise. Safari's compressor
+   may bend more than the measured engine, which is
+   why his ear finds the edge at 140 while the peak
+   meter never moved. The cure is the one the
+   Wurlitzers, Electric Piano, CP80 and Bass already
+   take: hold the level that sounds clean. Above
+   120 the pianos' trim eases back exactly the
+   1.2944dB a step the drive and master add, so 140
+   to 200 sound exactly as the approved clean 120,
+   exercise, previews and release tail alike, and
+   the reference note's compensation is capped at
+   its 120 value in volPreviewBoostDb. At and below
+   120 nothing moves at all, and no other instrument
+   is touched. The honest trade, as with the others:
+   above 120 the slider no longer makes the pianos
+   louder, because every decibel of climb measured
+   is a decibel into the bend his ear rejects.
+   Superseded the same day, at Avior's ear, by the
+   lowered staging he auditioned in WAV and approved
+   (piano-volume-audition-20261230, then
+   piano-b-weaker-audition-20261230): instead of
+   holding 120 flat above 120, the piano drive sits
+   3dB lower at 100 and its slope above 100 is
+   reduced by 0.4354dB a step, so the slider still
+   climbs, body rising about 1.9dB from 100 to 200,
+   and 200 lands exactly on the former clean 120
+   total input (drive plus master), measured body
+   difference 0.000dB. Piano B, still not good to
+   him even lowered, takes a further constant 2dB
+   off the drive at every percent, the minus-2dB
+   files he approved at 100 and 200. The offset is
+   carried here, on instLevelTrim, the series node
+   immediately after instTrim where the audition
+   applied it, so the product of the two gains is
+   the auditioned drive exactly: Piano A at 100
+   body -11.64dBFS with no sample past 0.95, at
+   200 the former 120; Piano B at 100 body
+   -13.23dBFS, none past 0.95, at 200 body
+   -11.10dBFS, 367 past 0.95 against 789 lowered
+   without the extra 2dB. Below 100 the offset is
+   the same constant, so the steps under the
+   default keep their exact size. No other
+   instrument, and neither the clicks nor the
+   success/failure sounds, move at all */
 function instLevelDb(){
  var v=INST_LEVEL_DB[state.instrument];
  if(typeof v!=="number")return 0;
  var taper=INST_PUSH_TAPER_DB[state.instrument];
  if(taper&&volumePct>100)
   v-=taper*(volumePct-100)/100;
+ if(state.instrument==="pianoC"||
+    state.instrument==="pianoD"){
+  v-=3+(state.instrument==="pianoD"?2:0);
+  if(volumePct>100)
+   v-=0.4354*(volumePct-100)/20;
+ }
  return v;
 }
 var releaseSend=null,releaseWet=null,releaseDest=null,
@@ -14703,7 +14817,21 @@ var VOL_PREVIEW_DB_PER_STEP={pianoC:0.38,pianoD:0.21,
 var volPreviewBoostTimer=null;
 function volPreviewBoostDb(){
  var rate=VOL_PREVIEW_DB_PER_STEP[state.instrument]||0;
- var db=rate*(volumePct-100)/20;
+ /* the pianos now climb on their lowered staging
+    (see instLevelDb), reaching the former clean
+    120 total input at 200, where the peak already
+    stands at the ceiling; this compensation sits
+    after the limiter, so uncapped it alone would
+    shove the reference note into the ceiling bend
+    at the top of the slider: it still stops
+    climbing at its 120 value for the two pianos,
+    and the staging's own climb carries the steps
+    above 120. At and below 120, and on every
+    other instrument, it is exactly as it was */
+ var steps=(volumePct-100)/20;
+ if((state.instrument==="pianoC"||
+     state.instrument==="pianoD")&&steps>1)steps=1;
+ var db=rate*steps;
  return Math.max(-1.2,Math.min(1.2,db));
 }
 function applyVolPreviewBoost(tau){
