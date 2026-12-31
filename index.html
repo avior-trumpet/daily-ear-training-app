@@ -11260,6 +11260,53 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
  margin-left:-20px;margin-right:-20px;
  padding-left:22px;padding-right:22px;
  background:linear-gradient(180deg,#fdf3df,#fbf0d8)}
+/* ===== 2026-12-31, owner device: don't count this device
+   (Avior: mark his own device clearly, so his opens and
+   exercises stop mixing into the analytics). One clear
+   card at the bottom of Settings, just above Done, saying
+   in plain words whether this device is counted, plus a
+   clear line in the footer while it is on, so he can see
+   at a glance that the marking is active. Nothing moves
+   on the main screen: the footer line sits after the
+   socials, and for everyone else it never appears.
+   Deleting this block, the owner card, the footer line
+   and the owner block in the analytics code restores
+   counting on every device */
+.ownertoggle{width:100%;margin-top:12px;display:flex;align-items:center;
+ justify-content:space-between;gap:10px;text-align:left;
+ padding:13px 14px;border-radius:14px;border:1px solid #e0c69e;
+ background:linear-gradient(180deg,#fffaf0,#f6e8cd);
+ box-shadow:0 4px 0 #d9bd92,0 8px 15px rgba(140,90,40,.13),inset 0 1px 0 #fff;
+ font-size:16.5px;font-weight:800;color:#6d4a2c}
+.ownertoggle .ownerstate{flex:0 0 auto;font-size:13.5px;font-weight:800;
+ border-radius:999px;padding:5px 12px;white-space:nowrap;
+ background:#f0dfc2;color:#8a5a30;border:1px solid #e8cfa6;
+ box-shadow:inset 0 1px 0 #fff}
+.ownertoggle.on{border-color:#3f7430;color:#2e5c22;
+ background:linear-gradient(180deg,#f2f7e8,#e2efcf);
+ box-shadow:0 4px 0 #9db98a,0 8px 15px rgba(90,150,70,.20),inset 0 1px 0 #fff}
+.ownertoggle.on .ownerstate{background:#4e8a3c;color:#fff;border-color:#3f7430}
+.ownertoggle:active{transform:translateY(3px) scale(.98);
+ box-shadow:0 1px 0 #d9bd92,inset 0 3px 8px rgba(120,70,20,.20)}
+.ownertoggle:focus-visible{outline:3px solid rgba(232,106,16,.55);
+ outline-offset:2px}
+.ownerbadge{display:none;margin:18px auto 0;max-width:420px;
+ padding:11px 14px;border-radius:14px;border:1.5px solid #3f7430;
+ background:linear-gradient(180deg,#f2f7e8,#e2efcf);color:#2e5c22;
+ font-size:15px;font-weight:800;line-height:1.4;text-align:center;
+ box-shadow:0 3px 0 #9db98a,inset 0 1px 0 #fff}
+.ownerbadge.on{display:block}
+.ownertoast{position:fixed;left:50%;z-index:60;width:min(440px,calc(100% - 32px));
+ bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ transform:translate(-50%,16px);opacity:0;pointer-events:none;
+ padding:14px 16px;border-radius:16px;border:1.5px solid #3f7430;
+ background:linear-gradient(180deg,#f6faec,#e6f2d4);color:#2e5c22;
+ font-size:16px;font-weight:800;line-height:1.45;text-align:center;
+ box-shadow:0 6px 0 #9db98a,0 18px 34px rgba(60,90,40,.30),inset 0 1px 0 #fff;
+ transition:opacity .22s ease,transform .22s ease}
+.ownertoast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){
+ .ownertoast{transition:none}}
 </style>
 </head>
 <body>
@@ -11352,6 +11399,7 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
    <a href="https://www.facebook.com/avior.rokah" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="#2b5ea7"><path d="M14 8h3V4.5h-3c-2.2 0-4 1.8-4 4V11H7v3.5h3V21h3.5v-6.5h3l.5-3.5h-3.5V8.7c0-.4.3-.7.5-.7z"/></svg></a>
    <a href="https://www.tiktok.com/@avior_trumpet" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="#3a2413"><path d="M16.6 3c.4 2.1 1.8 3.6 4 3.9v3c-1.6 0-3-.5-4-1.3v6.6c0 3.4-2.4 5.8-5.7 5.8A5.6 5.6 0 0 1 5.3 15c0-3.2 2.6-5.7 6-5.5v3.1c-1.6-.3-3 .8-3 2.4 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.6-1.1 2.6-2.9V3h3.2z"/></svg></a>
   </div>
+  <div class="ownerbadge" id="ownerBadge" role="status">✓ Owner device — this device is <u>not counted</u> in the analytics.</div>
  </footer>
  </div>
 </div>
@@ -11562,6 +11610,12 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
   <button class="big tourbtn resetbtn" id="resetBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-5.9"/><path d="M3.4 3.8v4.6h4.6"/></svg><span id="resetBtnLabel">Reset to defaults</span></button>
  </div>
 
+ <section class="setcard ownercard">
+  <h3>THIS DEVICE</h3>
+  <p class="setdesc">For Avior's own phone and computer: when this is on, opens and exercises from this device are not counted in the analytics at all. Turn it on once in each browser, and once in the home-screen copy.</p>
+  <button type="button" class="ownertoggle" id="ownerToggle" aria-pressed="false"><span id="ownerToggleLabel">Don't count this device</span><span class="ownerstate" id="ownerToggleState">Off — counted</span></button>
+ </section>
+
  <button class="big primary close" id="closeSheet"><span class="doneword">Done</span></button>
 
  <div class="creditsrow">
@@ -11606,6 +11660,7 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
  </div>
 </div>
 <div class="selwarn" id="selectWarn" role="status">Pick at least 2 to practice</div>
+<div class="ownertoast" id="ownerToast" role="status" aria-live="polite"></div>
 
 <div class="tourdim" id="tourDim"></div>
 <div class="tourring" id="tourRing" aria-hidden="true"></div>
@@ -12068,14 +12123,114 @@ var autoLast=3;
    script is loaded and nothing is sent anywhere.
    When active, count.js loads async (never blocks Play/audio), sends the
    default pageview for an app open, and the events below are queued until
-   it arrives; every step fails silently. GoatCounter sets no cookies and
-   this code adds no localStorage. count.js is ISC-licensed (Martin
+   it arrives; every step fails silently. GoatCounter sets no cookies; the
+   only storage this code adds is Avior's own owner-device marking below.
+   count.js is ISC-licensed (Martin
    Tournoij); loading the hosted script needs no visible in-app credit. */
 var GOATCOUNTER_SITE_CODE="daily-ear-training";
 var analyticsQueue=[];
+/* Owner device (Avior, 2026-12-31: mark his own device
+   clearly, so his opens stop mixing into the numbers).
+   The marking lives in this browser's own storage, under
+   its own key, separate from the app settings, so Reset
+   to defaults never clears it. It is turned on and off
+   in Settings ("Don't count this device", at the bottom,
+   just above Done), or by opening the app once with
+   ?owner=1 in the address (?owner=0 turns it back off);
+   the footer then carries a clear green line, "Owner
+   device — this device is not counted", so he can see
+   the marking is active, and turning it on shows a clear
+   confirmation. While it is on, the counting script is
+   never loaded and no event is ever sent, so this device
+   adds nothing to the numbers: no open, no exercise, no
+   button. GoatCounter's own skipgc flag is kept in step
+   as a second lock. Each browser and the home-screen
+   copy keep their own storage, so it is turned on once
+   in each place he opens the app from. Turning it on in
+   Settings stops every count from that moment; the open
+   he is already in was counted when the app loaded, and
+   turning it off again resumes counting from the next
+   open if the script never loaded this time. */
+var OWNER_DEVICE_KEY="daily-ear-training-owner-device";
+var ownerDevice=false,analyticsStarted=false,ownerToastTimer=0;
+try{
+ var ownerParam=null;
+ try{ownerParam=new URLSearchParams(window.location.search).get("owner");}
+ catch(e2){}
+ if(ownerParam!==null){
+  if(/^(1|true|on|yes)$/i.test(ownerParam))
+   window.localStorage.setItem(OWNER_DEVICE_KEY,"1");
+  else if(/^(0|false|off|no)$/i.test(ownerParam))
+   window.localStorage.removeItem(OWNER_DEVICE_KEY);
+ }
+ ownerDevice=window.localStorage.getItem(OWNER_DEVICE_KEY)==="1";
+}catch(e){ownerDevice=false;}
+function ownerSyncSkipFlag(){
+ try{
+  if(ownerDevice)window.localStorage.setItem("skipgc","t");
+  else window.localStorage.removeItem("skipgc");
+ }catch(e){}
+}
+ownerSyncSkipFlag();
+function ownerShowToast(text){
+ try{
+  var toast=document.getElementById("ownerToast");
+  if(!toast)return;
+  toast.textContent=text;
+  toast.classList.add("on");
+  window.clearTimeout(ownerToastTimer);
+  ownerToastTimer=window.setTimeout(function(){
+   toast.classList.remove("on");},5200);
+ }catch(e){}
+}
+function ownerRender(){
+ try{
+  var badge=document.getElementById("ownerBadge");
+  if(badge)badge.classList.toggle("on",ownerDevice);
+  var toggle=document.getElementById("ownerToggle");
+  if(toggle){
+   toggle.classList.toggle("on",ownerDevice);
+   toggle.setAttribute("aria-pressed",ownerDevice?"true":"false");
+  }
+  var label=document.getElementById("ownerToggleLabel");
+  if(label)label.textContent=ownerDevice?
+   "✓ This device is not counted":"Don't count this device";
+  var state=document.getElementById("ownerToggleState");
+  if(state)state.textContent=ownerDevice?
+   "On — not counted":"Off — counted";
+ }catch(e){}
+}
+function ownerSet(on,announce){
+ ownerDevice=!!on;
+ try{
+  if(ownerDevice)window.localStorage.setItem(OWNER_DEVICE_KEY,"1");
+  else window.localStorage.removeItem(OWNER_DEVICE_KEY);
+ }catch(e){}
+ ownerSyncSkipFlag();
+ if(ownerDevice)analyticsQueue=[];
+ ownerRender();
+ if(announce)ownerShowToast(ownerDevice?
+  "✓ Done. This device is marked, and from now on it is not counted in the analytics.":
+  (analyticsStarted?
+   "Counting is back on for this device.":
+   "Counting is back on for this device from your next open."));
+}
+try{
+ var ownerToggleBtn=document.getElementById("ownerToggle");
+ if(ownerToggleBtn)ownerToggleBtn.addEventListener("click",function(){
+  ownerSet(!ownerDevice,true);});
+ ownerRender();
+ var ownerParamNow=null;
+ try{ownerParamNow=new URLSearchParams(window.location.search).get("owner");}
+ catch(e2){}
+ if(ownerParamNow!==null&&/^(1|true|on|yes)$/i.test(ownerParamNow))
+  ownerShowToast("✓ Done. This device is marked, and it is not counted in the analytics.");
+ else if(ownerParamNow!==null&&/^(0|false|off|no)$/i.test(ownerParamNow))
+  ownerShowToast("Counting is back on for this device from your next open.");
+}catch(e){}
 function analyticsEvent(name){
  try{
-  if(!GOATCOUNTER_SITE_CODE)return;
+  if(ownerDevice||!GOATCOUNTER_SITE_CODE)return;
   if(window.goatcounter&&window.goatcounter.count)
    window.goatcounter.count({path:name,event:true,no_session:true});
   else if(analyticsQueue.length<50)analyticsQueue.push(name);
@@ -12083,7 +12238,9 @@ function analyticsEvent(name){
 }
 (function(){
  try{
+  if(ownerDevice)return;
   if(!/^[a-z0-9][a-z0-9-]*$/i.test(GOATCOUNTER_SITE_CODE))return;
+  analyticsStarted=true;
   var s=document.createElement("script");
   s.async=true;
   s.src="https://gc.zgo.at/count.js";
@@ -12137,7 +12294,7 @@ try{
   tourClose:"tour-close",tourBack:"tour-back",tourNext:"tour-next"};
  var buttonCountedElsewhere={selectBar:1,autoOffBtn:1,autoBtn:1,
   countNum:1,countStop:1,volPill:1,muteToggle:1,vibToggle:1,
-  creditsToggle:1,langToggle:1};
+  creditsToggle:1,langToggle:1,ownerToggle:1};
  function analyticsSlug(s){
   return String(s||"").replace(/([a-z0-9])([A-Z])/g,"$1-$2")
    .toLowerCase().replace(/[^a-z0-9]+/g,"-")
