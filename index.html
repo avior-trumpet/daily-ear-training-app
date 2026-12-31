@@ -11262,34 +11262,18 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
  background:linear-gradient(180deg,#fdf3df,#fbf0d8)}
 /* ===== 2026-12-31, owner device: don't count this device
    (Avior: mark his own device clearly, so his opens and
-   exercises stop mixing into the analytics). One clear
-   card at the bottom of Settings, just above Done, saying
-   in plain words whether this device is counted, plus a
-   clear line in the footer while it is on, so he can see
-   at a glance that the marking is active. Nothing moves
-   on the main screen: the footer line sits after the
-   socials, and for everyone else it never appears.
-   Deleting this block, the owner card, the footer line
-   and the owner block in the analytics code restores
-   counting on every device */
-.ownertoggle{width:100%;margin-top:12px;display:flex;align-items:center;
- justify-content:space-between;gap:10px;text-align:left;
- padding:13px 14px;border-radius:14px;border:1px solid #e0c69e;
- background:linear-gradient(180deg,#fffaf0,#f6e8cd);
- box-shadow:0 4px 0 #d9bd92,0 8px 15px rgba(140,90,40,.13),inset 0 1px 0 #fff;
- font-size:16.5px;font-weight:800;color:#6d4a2c}
-.ownertoggle .ownerstate{flex:0 0 auto;font-size:13.5px;font-weight:800;
- border-radius:999px;padding:5px 12px;white-space:nowrap;
- background:#f0dfc2;color:#8a5a30;border:1px solid #e8cfa6;
- box-shadow:inset 0 1px 0 #fff}
-.ownertoggle.on{border-color:#3f7430;color:#2e5c22;
- background:linear-gradient(180deg,#f2f7e8,#e2efcf);
- box-shadow:0 4px 0 #9db98a,0 8px 15px rgba(90,150,70,.20),inset 0 1px 0 #fff}
-.ownertoggle.on .ownerstate{background:#4e8a3c;color:#fff;border-color:#3f7430}
-.ownertoggle:active{transform:translateY(3px) scale(.98);
- box-shadow:0 1px 0 #d9bd92,inset 0 3px 8px rgba(120,70,20,.20)}
-.ownertoggle:focus-visible{outline:3px solid rgba(232,106,16,.55);
- outline-offset:2px}
+   exercises stop mixing into the analytics, but nobody
+   else should see a switch for it). There is no visible
+   control anywhere: the marking is turned on and off by
+   tapping the Daily logo at the top seven times in a
+   row, or by opening the app once with ?owner=1 in the
+   address, and a clear confirmation appears. While it
+   is on, a green line in the footer says this device is
+   not counted, so he can see at a glance that the
+   marking is active; on every other device nothing at
+   all appears and nothing moves. Deleting this block,
+   the footer line and the owner block in the analytics
+   code restores counting on every device */
 .ownerbadge{display:none;margin:18px auto 0;max-width:420px;
  padding:11px 14px;border-radius:14px;border:1.5px solid #3f7430;
  background:linear-gradient(180deg,#f2f7e8,#e2efcf);color:#2e5c22;
@@ -11609,12 +11593,6 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
   <button class="big tourbtn" id="replayTourBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Replay tutorial</span></button>
   <button class="big tourbtn resetbtn" id="resetBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-5.9"/><path d="M3.4 3.8v4.6h4.6"/></svg><span id="resetBtnLabel">Reset to defaults</span></button>
  </div>
-
- <section class="setcard ownercard">
-  <h3>THIS DEVICE</h3>
-  <p class="setdesc">For Avior's own phone and computer: when this is on, opens and exercises from this device are not counted in the analytics at all. Turn it on once in each browser, and once in the home-screen copy.</p>
-  <button type="button" class="ownertoggle" id="ownerToggle" aria-pressed="false"><span id="ownerToggleLabel">Don't count this device</span><span class="ownerstate" id="ownerToggleState">Off — counted</span></button>
- </section>
 
  <button class="big primary close" id="closeSheet"><span class="doneword">Done</span></button>
 
@@ -12130,25 +12108,29 @@ var autoLast=3;
 var GOATCOUNTER_SITE_CODE="daily-ear-training";
 var analyticsQueue=[];
 /* Owner device (Avior, 2026-12-31: mark his own device
-   clearly, so his opens stop mixing into the numbers).
-   The marking lives in this browser's own storage, under
+   clearly, so his opens stop mixing into the numbers,
+   but nobody else should see a switch for it). The
+   marking lives in this browser's own storage, under
    its own key, separate from the app settings, so Reset
-   to defaults never clears it. It is turned on and off
-   in Settings ("Don't count this device", at the bottom,
-   just above Done), or by opening the app once with
-   ?owner=1 in the address (?owner=0 turns it back off);
-   the footer then carries a clear green line, "Owner
-   device — this device is not counted", so he can see
-   the marking is active, and turning it on shows a clear
-   confirmation. While it is on, the counting script is
-   never loaded and no event is ever sent, so this device
-   adds nothing to the numbers: no open, no exercise, no
-   button. GoatCounter's own skipgc flag is kept in step
-   as a second lock. Each browser and the home-screen
-   copy keep their own storage, so it is turned on once
-   in each place he opens the app from. Turning it on in
-   Settings stops every count from that moment; the open
-   he is already in was counted when the app loaded, and
+   to defaults never clears it. There is no visible
+   control anywhere: it is turned on and off by tapping
+   the Daily logo at the top seven times in a row, or by
+   opening the app once with ?owner=1 in the address
+   (?owner=0 turns it back off); the footer then carries
+   a clear green line, "Owner device — this device is
+   not counted", so he can see the marking is active,
+   and turning it on shows a clear confirmation. While
+   it is on, the counting script is never loaded and no
+   event is ever sent, so this device adds nothing to
+   the numbers: no open, no exercise, no button.
+   GoatCounter's own skipgc flag is kept in step as a
+   second lock. Each browser and the home-screen copy
+   keep their own storage, so it is turned on once in
+   each place he opens the app from: the seven logo taps
+   work in the home-screen copy too, where there is no
+   address bar for ?owner=1. Turning it on by tapping
+   stops every count from that moment; the open he is
+   already in was counted when the app loaded, and
    turning it off again resumes counting from the next
    open if the script never loaded this time. */
 var OWNER_DEVICE_KEY="daily-ear-training-owner-device";
@@ -12187,17 +12169,6 @@ function ownerRender(){
  try{
   var badge=document.getElementById("ownerBadge");
   if(badge)badge.classList.toggle("on",ownerDevice);
-  var toggle=document.getElementById("ownerToggle");
-  if(toggle){
-   toggle.classList.toggle("on",ownerDevice);
-   toggle.setAttribute("aria-pressed",ownerDevice?"true":"false");
-  }
-  var label=document.getElementById("ownerToggleLabel");
-  if(label)label.textContent=ownerDevice?
-   "✓ This device is not counted":"Don't count this device";
-  var state=document.getElementById("ownerToggleState");
-  if(state)state.textContent=ownerDevice?
-   "On — not counted":"Off — counted";
  }catch(e){}
 }
 function ownerSet(on,announce){
@@ -12216,9 +12187,18 @@ function ownerSet(on,announce){
    "Counting is back on for this device from your next open."));
 }
 try{
- var ownerToggleBtn=document.getElementById("ownerToggle");
- if(ownerToggleBtn)ownerToggleBtn.addEventListener("click",function(){
-  ownerSet(!ownerDevice,true);});
+ /* the hidden switch: seven taps in a row on the Daily
+    logo at the top turn the marking on or off, with the
+    same clear confirmation; ordinary taps on the logo
+    do nothing, and no control is ever shown */
+ var ownerLogo=document.querySelector(".brand img"),
+     ownerTaps=0,ownerLastTap=0;
+ if(ownerLogo)ownerLogo.addEventListener("click",function(){
+  var now=Date.now();
+  ownerTaps=(now-ownerLastTap>1200)?1:ownerTaps+1;
+  ownerLastTap=now;
+  if(ownerTaps>=7){ownerTaps=0;ownerSet(!ownerDevice,true);}
+ });
  ownerRender();
  var ownerParamNow=null;
  try{ownerParamNow=new URLSearchParams(window.location.search).get("owner");}
@@ -12294,7 +12274,7 @@ try{
   tourClose:"tour-close",tourBack:"tour-back",tourNext:"tour-next"};
  var buttonCountedElsewhere={selectBar:1,autoOffBtn:1,autoBtn:1,
   countNum:1,countStop:1,volPill:1,muteToggle:1,vibToggle:1,
-  creditsToggle:1,langToggle:1,ownerToggle:1};
+  creditsToggle:1,langToggle:1};
  function analyticsSlug(s){
   return String(s||"").replace(/([a-z0-9])([A-Z])/g,"$1-$2")
    .toLowerCase().replace(/[^a-z0-9]+/g,"-")
