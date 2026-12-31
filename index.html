@@ -3204,7 +3204,9 @@ input[type=range].circleanim::-moz-range-thumb{
 .nameopt.sel .nameradio{border-color:#c65304;
  background:radial-gradient(circle at 34% 26%,#ffa14f,#dd5f06 75%);
  box-shadow:0 2px 6px rgba(232,106,16,.45),inset 0 1px 0 rgba(255,255,255,.6)}
-.nameopt.sel .nameradio:after{content:"\2713"}
+.nameopt.sel .nameradio:after{content:"\2713";color:#fff;
+ font-size:13.5px;font-weight:900;line-height:1;
+ text-shadow:0 1px 2px rgba(140,55,0,.55)}
 /* One card, two faces: the Answer Names card switches between
    Chords & Intervals (full name / short / both) and
    Progressions (Roman numerals / numbers / both), so only one
@@ -4671,23 +4673,32 @@ html,body{overflow-x:hidden;overflow-x:clip;
   inset 0 -3px 7px rgba(140,55,0,.35),0 3px 10px rgba(232,106,16,.45)}
 .igtabs button:active{transform:translateY(2px) scale(.95)}
 .igsteps{margin-top:11px;display:flex;flex-direction:column}
-.igstep{display:flex;align-items:center;gap:11px;padding:9px 10px;
+/* Avior, 2026-12-30: the pictures inside were too small to
+   tell what to tap, but full card width was far too much:
+   only a little bigger. The step keeps its original shape,
+   number, picture and words side by side, with the picture
+   grown modestly from 104px to 134px wide */
+.igstep{display:grid;grid-template-columns:30px 134px 1fr;
+ grid-template-areas:"num art text";
+ align-items:center;column-gap:9px;
+ padding:13px 12px 12px;
  border:1px solid #e6d2ae;border-radius:15px;
  background:linear-gradient(180deg,#fffdf6,#f9efdb);
  box-shadow:0 3px 0 #e3cba4,inset 0 1px 0 #fff}
-.ignum{flex:0 0 27px;width:27px;height:27px;border-radius:50%;
- display:grid;place-items:center;color:#fff;font-size:14.5px;
+.ignum{grid-area:num;width:30px;height:30px;border-radius:50%;
+ display:grid;place-items:center;color:#fff;font-size:16px;
  font-weight:800;border:1px solid #c65304;
  background:radial-gradient(130% 130% at 30% 0%,#ffa14f,#dd5f06 78%);
  box-shadow:0 2.5px 6px rgba(232,106,16,.45),
   inset 0 1px 0 rgba(255,255,255,.55)}
-.igart{position:relative;flex:0 0 104px;width:104px;height:58px}
-.igart svg{width:104px;height:58px;display:block;overflow:visible}
-.igtext{flex:1;min-width:0}
-.igtext b{display:block;font-size:15.5px;font-weight:800;
+.igart{grid-area:art;position:relative;width:134px;
+ aspect-ratio:104/58}
+.igart svg{width:100%;height:100%;display:block;overflow:visible}
+.igtext{grid-area:text;min-width:0}
+.igtext b{display:block;font-size:17px;font-weight:800;
  line-height:1.25;color:#3d2412}
-.igtext small{display:block;margin-top:2px;font-size:12.5px;
- font-weight:700;line-height:1.35;color:#8a6a4a}
+.igtext small{display:block;margin-top:3px;font-size:14px;
+ font-weight:700;line-height:1.4;color:#8a6a4a}
 .igdown{display:flex;justify-content:center;padding:2.5px 0;
  color:var(--orange)}
 .igdown svg{animation:igBob 1.6s ease-in-out infinite}
@@ -4704,9 +4715,11 @@ html,body{overflow-x:hidden;overflow-x:clip;
 .tourcard{max-height:calc(100dvh/var(--appzoom,1) - 24px);overflow-y:auto;overscroll-behavior:contain}
 .tourcard.tourinstall{touch-action:pan-y}
 @media (max-width:380px){
- .igart{flex-basis:92px;width:92px;height:52px}
- .igart svg{width:92px;height:52px}
- .igtext b{font-size:14.5px}}
+ .igstep{grid-template-columns:28px 120px 1fr;column-gap:8px}
+ .ignum{width:28px;height:28px}
+ .igart{width:120px}
+ .igtext b{font-size:16px}
+ .igtext small{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){
  .igpulse,.igdown svg{animation:none}}
 
@@ -9910,12 +9923,22 @@ button:disabled .haptic-overlay input{pointer-events:none}
 /* the Timer replica keeps the main row's exact centres:
    no gap is added, its keys only gain the slab face, and
    the chosen seconds stay cream like the preview they
-   are, never orange */
+   are, never orange. The chosen key's words and dot must
+   still read on that cream (Avior, 2026-12-30, going over
+   every chosen mark): the orange chosen rule further up
+   left a white text fill and a white dot behind, so on
+   the cream slab the chosen Timer Off was white on cream,
+   nearly invisible. The words take the slab's dark brown
+   fill again and the dot turns orange, so the chosen key
+   is plain to see while the slab itself stays cream */
 #sheet .timerreplica button.sel{
  border-color:#d9b47e;color:#4f2a14;
+ -webkit-text-fill-color:#4f2a14;
  background:linear-gradient(180deg,#fffdf6,#f7e8cb 55%,#eed9b4);
  box-shadow:0 3px 0 #c9a26e,0 5px 8px rgba(140,90,40,.18),
   inset 0 1px 0 #fff,inset 0 -2px 3px rgba(160,110,55,.28)}
+#sheet .timerreplica button.sel:after{
+ background:#d95a04;box-shadow:0 0 7px rgba(217,90,4,.8)}
 /* plus and minus keep the approved mockup design
    (Avior, 2026-12-30: restore the previous good
    design): the cut-out cream discs with the gold
@@ -9953,6 +9976,25 @@ button:disabled .haptic-overlay input{pointer-events:none}
  background:radial-gradient(circle at 34% 26%,#fffaf0,#f3e2c4 75%);
  box-shadow:inset 0 1px 3px rgba(120,70,20,.25),
   0 1px 0 rgba(255,255,255,.7)}
+/* ===== 2026-12-30, the Answer Names V shows again =====
+   Avior: the chosen row (Roman) had no V of choice on it,
+   only the small orange frame round the row, and that is
+   not good enough; it must be as we chose. He is right:
+   the cream slab rule just above is scoped to #sheet, so
+   it outranked the chosen row's orange disc rule and the
+   white V sat invisible on the cream. The chosen circle
+   now wears its orange disc and a clear white V again,
+   in both faces (Chords & Intervals and Progressions),
+   at its exact size and place; the unchosen circles, the
+   rows, the example cards and every behaviour are exactly
+   as they were. Deleting this block restores the bug */
+#sheet .nameopt.sel .nameradio{border-color:#c65304;
+ background:radial-gradient(circle at 34% 26%,#ffa14f,#dd5f06 75%);
+ box-shadow:0 2px 6px rgba(232,106,16,.45),
+  inset 0 1px 0 rgba(255,255,255,.6)}
+#sheet .nameopt.sel .nameradio:after{content:"\2713";
+ color:#fff;font-size:13.5px;font-weight:900;line-height:1;
+ text-shadow:0 1px 2px rgba(140,55,0,.55)}
 /* Weak Spots rows on the gold rule */
 #sheet .weakrow{border-top:1px dashed #d9bd92}
 #sheet .weakcount{border-color:#e0b48e;
@@ -10970,7 +11012,231 @@ html.standalone .wrap{padding-top:calc(7px +
  12px/var(--appzoom,1) +
  env(safe-area-inset-top,0px)/var(--appzoom,1))}
 html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
-.anschoose{align-self:stretch;align-items:center;-webkit-font-smoothing:antialiased}.ans .ansplay{-webkit-font-smoothing:antialiased}.ans .ansname,.ans .progseq,.ans .ansplay span{transform:translateZ(0);backface-visibility:hidden}.ans{transform:translateZ(0);will-change:transform}</style>
+
+/* ===== 2026-12-30, answer text stands still when an
+   exercise starts =====
+   Avior, from his screen recording: the text inside
+   the answer buttons moves when an exercise starts
+   (not when an answer is pressed), in every answer
+   button, and it must stay in a fixed centre, with
+   nothing else changed. Frame by frame the words
+   never change place by a whole pixel: the moment
+   Play or Replay starts the exercise, every answer
+   name and short form re-renders a touch softer and
+   thinner, then crisps back when the playing
+   animations settle, so the eye reads it as the
+   text shifting inside its card. That is Safari
+   flipping the text between its two antialiasing
+   states as the Play pulse and note rings promote
+   layers around it. So the answer text now lives
+   in one state from the first moment: the choosing
+   side stretches the card's full height and centres
+   the name on the card's exact middle (the same
+   resting place as before, since the top and bottom
+   padding were already equal), and the name, the
+   progression sequence and the short form in the
+   speaker pill each sit on their own fixed layer
+   with the same antialiasing the exercise state
+   already used, so starting an exercise flips
+   nothing. Every answer card wears it, Intervals,
+   Chords, Scales and Progressions, full-width and
+   two-per-row alike (the compact cards keep their
+   own top alignment and pill below, untouched),
+   and the Settings examples too, since they promise
+   to show exactly how an answer card looks. Sizes,
+   colours, frames, places and every behaviour are
+   exactly as they were. Deleting this block
+   restores the flipping text */
+.ans .anschoose{align-self:stretch;align-items:center;
+ -webkit-font-smoothing:antialiased}
+.ans .ansplay{-webkit-font-smoothing:antialiased}
+.ans .ansname,.ans .progseq,.ans .ansplay span{
+ transform:translateZ(0);backface-visibility:hidden}
+
+/* ===== 2026-12-30, the answer shadow stands still when
+   an exercise starts =====
+   Avior, after the text fix above: the buttons still
+   dance a little, the shadow behind them, when an
+   exercise starts, and it must stay fixed, with
+   nothing else changed. Checked frame by frame in
+   his recording before touching anything: no rule
+   animates the card's shadow, and the card never
+   moves by a whole pixel. What flips is the
+   rendering of the card's bottom edge and the cast
+   shadow under it: at the moment the exercise
+   starts they re-render a touch softer (the bottom
+   edge lightens, the shadow's foot darkens and
+   spreads), they stay in that rendering while the
+   exercise sounds, and they flip back when it ends,
+   so the shadow behind every answer button seems
+   to dance. It is the same Safari layer flip the
+   text had, one level out: the Play pulse and note
+   rings promote layers around the cards (and Play
+   rebuilds the cards themselves), and a card painted
+   on the page's main layer is re-rasterised in the
+   playing state. So the whole card now lives on its
+   own fixed layer from the first moment, exactly as
+   its text already does: will-change keeps the layer
+   even while the entrance cascade's filled final
+   frame stands, and translateZ(0) is the resting
+   transform the press, the correct bloom and the
+   wrong shake already return to, an identity, so
+   sizes, colours, frames, the shadow itself, places
+   and every behaviour are exactly as they were, in
+   every category and in the Settings examples too.
+   Only the rendering state no longer flips.
+   Deleting this block restores the dancing shadow */
+.ans{transform:translateZ(0);will-change:transform}
+
+/* ===== 2026-12-30, progression answer text bigger =====
+   Avior, from his phone screenshot of the two-per-row
+   progression answers (sixteen selected, Both naming):
+   the text inside the answer buttons is tiny, a joke.
+   He confirmed: enlarge only the text inside the answer
+   buttons, never the buttons themselves. The compact
+   cards were the smallest text in the app, the tall
+   condensed face at about 16.3px on his 440px phone
+   with wide empty margins inside every card, so the
+   chords grow to 19px there and the arrows and the
+   numbers in the speaker pill grow with them, at one
+   uniform size for every card, sized from the grid's
+   own width so the longest progression (IMaj7 to IIm7
+   to IIIm7 to IVMaj7, measured in the real Asap
+   Condensed) still clears both gold frames by about
+   8px a side at 440px and keeps that clearance down
+   to a 320px phone. Numbers-only cards, whose tokens
+   are short, stand at 20.5px. The full-width
+   progression cards (eleven or fewer) grow the same
+   way: Both from 19px to 20.5px, Roman from 20.5px
+   to 22.5px, numbers from 21.5px to 25px, arrows
+   15.5px to 17.5px and the pill numbers 15.5px to
+   17px, measured in DM Sans against the longest
+   progression beside its pill so nothing runs under
+   the recess; the room comes from the empty spacing
+   inside the card (the gaps between chords, the
+   name's left padding and the recess's own padding
+   and margins each give back a few pixels), never
+   from the card, whose width, height, frame and
+   places are exactly as they were, the stacked
+   narrow card keeping its height by giving back the
+   same few pixels above the sequence. The other
+   categories stand exactly as the 2026-12-29
+   enlargement left them: their Both names already
+   fill their half-width cards beside the pill, and
+   he named the progression buttons in the screenshot.
+   The Progressions examples in Settings grow with
+   their cards, still fitting the example card beside
+   its label at his width and stacked below it on
+   narrower phones. Select rows are untouched.
+   Deleting this block restores the old sizes */
+#answers.prog.prog-compact .progchord{
+ font-size:clamp(12.5px,calc(5.11cqw - 2.66px),20px)}
+#answers.prog.prog-compact .ans.prog.mode-numbers .progchord{
+ font-size:20.5px}
+#answers.prog.prog-compact .progarrow{
+ font-size:clamp(9px,calc(3.9cqw - 2px),15.5px)}
+#answers.prog.prog-compact .ans.prog .ansplay span{
+ font-size:18px}
+#answers:not(.prog-compact) .ans.prog .progchord{
+ font-size:clamp(18px,calc(5.5vw/var(--appzoom,1)),20.5px)}
+#answers:not(.prog-compact) .ans.prog.mode-roman .progchord{
+ font-size:clamp(19.5px,calc(6vw/var(--appzoom,1)),22.5px)}
+#answers:not(.prog-compact) .ans.prog.mode-numbers .progchord{
+ font-size:25px}
+#answers:not(.prog-compact) .ans.prog .progarrow{
+ font-size:17.5px}
+#answers:not(.prog-compact) .ans.prog .progseq{gap:4px}
+#answers:not(.prog-compact) .ans.prog .anschoose{
+ padding-left:11px}
+#answers:not(.prog-compact) .ans.prog .ansplay{
+ margin:0 8px 0 5px;padding:0 8px 0 7px;gap:4px}
+#answers:not(.prog-compact) .ans.prog .ansplay svg{
+ width:15.5px;height:15.5px}
+#answers .ans.prog .ansplay span{font-size:17px}
+[dir="rtl"] #answers:not(.prog-compact) .ans.prog .anschoose{
+ padding-left:2px;padding-right:11px}
+[dir="rtl"] #answers:not(.prog-compact) .ans.prog .ansplay{
+ margin:0 5px 0 8px;padding:0 7px 0 8px}
+@media (max-width:400px){
+ #answers:not(.prog-compact) .ans.prog .anschoose{
+  padding-top:10.2px}
+ #answers:not(.prog-compact) .ans.prog .ansplay{
+  margin-top:3px;margin-bottom:9.3px}}
+.nameopt .ans.prog.mode-roman .progchord,
+.nameopt .ans.prog.mode-both .progchord{font-size:17px}
+.nameopt .ans.prog.mode-numbers .progchord{font-size:19.5px}
+.nameopt .ans.prog .progarrow{font-size:14.5px}
+.nameopt .ans.prog .ansplay span{font-size:15.5px}
+
+/* ===== 2026-12-30, dominant tensions in Select
+   Progressions (Avior: in the progressions too, the
+   five should be able to carry a flat nine, a sharp
+   nine, every tension option on the dominant, in Jazz
+   only; not every Major 7 turned into a Major 9).
+   Under the name of every Jazz progression that has a
+   V chord sits one small row of tension keys: V7,
+   V7♭9, V7♯9, V7♯11 and V13, the same five dominants
+   the Chords category already teaches. One or more
+   can be marked; each exercise draws one of the
+   marked tensions for its V chord, and the answer
+   stays the progression itself, so no answer card is
+   added and nothing on the exercise screen changes.
+   A marked key is the pressed orange key, like the
+   Timer keys, white words on orange, so a marked
+   tension can never be mistaken for an unmarked one;
+   the last marked key cannot be unmarked (there is
+   always a dominant to hear), and trying gives it
+   the small refusal shake. The keys sit above the
+   row's switch layer, like the speaker, so marking a
+   tension never ticks or unticks the progression,
+   and a scroll that starts on a key scrolls the list
+   and marks nothing. Jazz progressions without a V
+   (2-♭2-1, 4-♭7-1, 1-2-3-4, 4-3-2-1) and every Pop,
+   Blues and Classical progression keep their row
+   exactly as it was.
+   2026-12-31, Avior: the tension keys smaller, and
+   they could not be chosen at all, because tapping
+   one chose the whole card. The keys' z-index 8 sat
+   inside .selname, whose own z-index 2 makes a
+   stacking context, so the row's haptic label
+   (z-index 6, a direct child of the row) lay over
+   the whole name block, keys included, and every
+   tap on a key landed on the row. Now a row with
+   tensions lifts its name block above that label,
+   the name itself lets taps through to the label
+   underneath (so the progression still ticks and
+   unticks from its name, with its tick), and only
+   the tension row takes taps of its own. The keys
+   are 28px tall now instead of 36, with their words
+   a step smaller to sit in them */
+.selgroupnote{font-size:13px;line-height:1.4;font-weight:700;
+ color:#7d5c3d;padding:0 2px}
+.selitem.hastensions .selname{z-index:8;pointer-events:none}
+.progtensions{display:flex;gap:4px;margin-top:7px;
+ position:relative;z-index:8;pointer-events:auto}
+.progtension{flex:1 1 0;min-width:0;height:28px;min-height:28px;
+ padding:0 2px;border-radius:8px;border:1.5px solid #c9a05e;
+ background:linear-gradient(180deg,#fffdf6,#f6e3c2);
+ color:#6d4a2c;font-size:clamp(10.5px,3.3cqw,12.5px);
+ font-weight:800;letter-spacing:-.2px;line-height:1;
+ white-space:nowrap;
+ box-shadow:0 2px 0 #d9bd92,inset 0 1px 0 #fff}
+.progtension.on{color:#fff;border-color:#c65304;
+ background:radial-gradient(130% 130% at 30% 0%,#ffa14f,#ee7813 55%,#d95a04);
+ text-shadow:0 1px 1px rgba(120,45,0,.4);
+ box-shadow:0 2px 0 #a84503,inset 0 2px 5px rgba(140,60,0,.35),
+  inset 0 1px 0 rgba(255,255,255,.55)}
+/* the frame never moves on a press, only the face sinks */
+.progtension:active{transform:none;
+ box-shadow:0 0 0 #d9bd92,inset 0 3px 8px rgba(140,90,40,.35)}
+.progtension.on:active{
+ box-shadow:0 0 0 #a84503,inset 0 3px 9px rgba(120,45,0,.5)}
+.progtension:focus-visible{outline:2.5px solid var(--orange);
+ outline-offset:2px}
+.progtension.refuse{animation:shake .35s}
+@media (prefers-reduced-motion:reduce){
+ .progtension.refuse{animation:none}}
+</style>
 </head>
 <body>
 <div class="topedge" aria-hidden="true"></div>
@@ -11235,7 +11501,7 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
   <div class="namepanel" id="namePanelProg" role="tabpanel" aria-label="Progressions naming" hidden inert aria-hidden="true">
   <p class="setdesc">Roman numerals, numbers, or both.</p>
   <div class="nameopts prognameopts" role="radiogroup" aria-label="How progressions are written">
-   <div class="nameopt" data-prognaming="roman" role="radio" aria-checked="false" tabindex="0" aria-label="Progressions in Roman numerals">
+   <div class="nameopt sel" data-prognaming="roman" role="radio" aria-checked="true" tabindex="0" aria-label="Progressions in Roman numerals">
     <span class="nameoptlabel"><span class="nameradio" aria-hidden="true"></span>Roman</span>
     <div class="ans mode-roman prog"><span class="anschoose" aria-hidden="true"><span class="progseq"><span class="progchord">IIm7</span><span class="progarrow">→</span><span class="progchord">V7</span><span class="progarrow">→</span><span class="progchord">IMaj7</span></span></span><button class="ansplay" data-example-play="prog" aria-label="Hear the example progression" title="Hear it"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4.5v-15L8 9H4z"/><path d="M15.8 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
    </div>
@@ -11243,7 +11509,7 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
     <span class="nameoptlabel"><span class="nameradio" aria-hidden="true"></span>Numbers</span>
     <div class="ans mode-numbers prog"><span class="anschoose" aria-hidden="true"><span class="progseq"><span class="progchord">2</span><span class="progarrow">→</span><span class="progchord">5</span><span class="progarrow">→</span><span class="progchord">1</span></span></span><button class="ansplay" data-example-play="prog" aria-label="Hear the example progression" title="Hear it"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4.5v-15L8 9H4z"/><path d="M15.8 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
    </div>
-   <div class="nameopt sel" data-prognaming="both" role="radio" aria-checked="true" tabindex="0" aria-label="Progressions in Roman numerals and numbers">
+   <div class="nameopt" data-prognaming="both" role="radio" aria-checked="false" tabindex="0" aria-label="Progressions in Roman numerals and numbers">
     <span class="nameoptlabel"><span class="nameradio" aria-hidden="true"></span>Both</span>
     <div class="ans mode-both prog"><span class="anschoose" aria-hidden="true"><span class="progseq"><span class="progchord">IIm7</span><span class="progarrow">→</span><span class="progchord">V7</span><span class="progarrow">→</span><span class="progchord">IMaj7</span></span></span><button class="ansplay" data-example-play="prog" aria-label="Hear the example progression" title="Hear it"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4.5v-15L8 9H4z"/><path d="M15.8 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>2-5-1</span></button></div>
    </div>
@@ -11465,6 +11731,79 @@ var ICONS={
    rest (the other Jazz, Pop, Blues, Classical) are one tap
    away in Select. Indices into DATA.progressions.items. */
 var PROG_DEFAULT=[0,1,2,4,7,9];
+/* Dominant tensions (Avior, 2026-12-30): in the Jazz
+   progressions, the V chord can carry a tension, and
+   which tensions are in play is chosen per progression
+   in Select, under the progression's name: V7, V7♭9,
+   V7♯9, V7♯11, V13 — the same five dominants the
+   Chords category teaches, voiced the same way (root,
+   3rd, 5th, ♭7th, and the tension above; V13 adds the
+   9th and the 13th, exactly as Dominant 13th does).
+   One or more can be marked, and each exercise draws
+   one of the marked tensions for its V chord; the
+   answer stays the progression, so the answer cards
+   never change. Only the dominant itself is touched:
+   no Major 7 becomes a Major 9, the secondary
+   dominants (VI7 in 3-6-2-5) keep their plain 7th,
+   and Pop, Blues and Classical progressions are not
+   offered tensions at all.
+   PROG_DOMINANT maps a Jazz progression's index to the
+   position of its V chord; the four Jazz progressions
+   without a V (14: 2-♭2-1, 15: 4-♭7-1, 16: 1-2-3-4,
+   17: 4-3-2-1) are absent, so they get no tension row
+   and always sound as written. The tension voicings
+   stand on the low V the progressions already use
+   ([-5,-1,2,5]: the V root below the tonic), so every
+   tension note stays inside the exercise range the
+   instruments cover, and 2ø-5♭9-1's written ♭9 voicing
+   is the very same notes. Plain V7 is the progression
+   exactly as written — in 2-5-1 and 2ø-5-1 that is the
+   higher V ([7,11,14,17]) it always had — except in
+   2ø-5♭9-1, whose written V already carries the ♭9:
+   there plain V7 is the low V without it, and the
+   starting mark is the ♭9, so every progression sounds
+   exactly as it did before tensions existed until a
+   mark is changed */
+var PROG_TENSIONS=[
+ {key:"7",label:"V7",notes:[-5,-1,2,5]},
+ {key:"b9",label:"V7♭9",notes:[-5,-1,2,5,8]},
+ {key:"s9",label:"V7♯9",notes:[-5,-1,2,5,10]},
+ {key:"s11",label:"V7♯11",notes:[-5,-1,2,5,13]},
+ {key:"13",label:"V13",notes:[-5,-1,2,5,9,16]}];
+var PROG_DOMINANT={0:1,1:1,2:3,3:3,4:1,6:3,7:2,9:1,11:1,12:3,13:1,19:1};
+function copyProgTensions(src){
+ var o={};
+ Object.keys(PROG_DOMINANT).forEach(function(k){
+  var a=src&&src[k];
+  o[k]=Array.isArray(a)&&a.length?a.slice():
+   (+k===13?["b9"]:["7"]);
+ });
+ return o;
+}
+function progTensionKeys(idx){
+ var a=state.progTensions&&state.progTensions[idx];
+ return Array.isArray(a)&&a.length?a:(+idx===13?["b9"]:["7"]);
+}
+function drawProgTension(idx){
+ if(PROG_DOMINANT[idx]===undefined)return null;
+ var keys=progTensionKeys(idx);
+ return keys[Math.floor(Math.random()*keys.length)];
+}
+/* the progression's chords with the drawn tension on its
+   V chord, or exactly as written when there is no V or
+   the draw is the plain V7 it was written with */
+function progChordsWithTension(idx,tensionKey){
+ var chords=DATA.progressions.items[idx][2],
+  pos=PROG_DOMINANT[idx];
+ if(pos===undefined||!tensionKey)return chords;
+ if(tensionKey==="7"&&+idx!==13)return chords;
+ var notes=null;
+ PROG_TENSIONS.forEach(function(tn){
+  if(tn.key===tensionKey)notes=tn.notes;});
+ if(!notes)return chords;
+ return chords.map(function(ch,i){
+  return i===pos?notes:ch;});
+}
 /* Scales grew from the original 12 to 20 on 2026-12-27: the
    eight standard jazz scales Avior asked for (Harmonic Major,
    Phrygian Dominant, Lydian Dominant, Altered, Whole Tone,
@@ -11474,8 +11813,13 @@ var PROG_DEFAULT=[0,1,2,4,7,9];
    the original twelve; the new eight are one tap away in
    Select, ready to tick when he wants them in the exercise. */
 var SCALE_DEFAULT=[0,1,2,3,4,5,6,7,8,9,10,11];
-var state={cat:"intervals",dir:"ascending",reg:"mix",timer:0,timerOpts:[3,5,7,10],autoNext:3,autoOpts:[1,3,5,7],lang:"en",speed:1,goal:20,naming:"both",progNaming:"both",instrument:"pianoC",
+/* Progression answer names start on Roman (Avior,
+   2026-12-30), not Both; Numbers and Both stay one tap
+   away in Answer Names, and a saved choice is kept
+   exactly as it was (see the saved-prefs restore) */
+var state={cat:"intervals",dir:"ascending",reg:"mix",timer:0,timerOpts:[3,5,7,10],autoNext:3,autoOpts:[1,3,5,7],lang:"en",speed:1,goal:20,naming:"both",progNaming:"roman",instrument:"pianoC",
  selected:{intervals:[0,1,2,3,4,5,6,7,8,9,10,11],chords:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],scales:SCALE_DEFAULT.slice(),progressions:PROG_DEFAULT.slice()},
+ progTensions:copyProgTensions(null),
  question:null,answered:false,played:false,streak:0,correct:0,total:0,weak:{}};
 var $=function(id){return document.getElementById(id)};
 /* the seconds the Auto next pill keeps showing while it is Off,
@@ -12490,7 +12834,8 @@ function limiterDriveDb(){
    browser's local storage, the same place the tutorial-seen
    flag already uses, and are restored exactly on the next
    visit. Saved: category, the selected items in all four
-   categories, direction, register, the chosen timer and the
+   categories, the marked dominant tensions of the Jazz
+   progressions, direction, register, the chosen timer and the
    four Timer button values, speed, answer naming (full name /
    short / both), the separate progression naming (Roman /
    numbers / both), daily goal, volume, the instrument,
@@ -12514,6 +12859,7 @@ function savePrefs(){
     chords:state.selected.chords.slice(),
     scales:state.selected.scales.slice(),
     progressions:state.selected.progressions.slice()},
+   progTensions:copyProgTensions(state.progTensions),
    volumePct:volumePct,volScale160:true,volDefault100:true,
    clickMuted:typeof clickMuted==="boolean"?clickMuted:false,
    clickChoice:typeof clickChoice==="string"?clickChoice:"wood6",
@@ -12571,6 +12917,20 @@ if(savedPrefs){
    });
    clean.sort(function(a,b){return a-b;});
    state.selected[k]=clean;
+  });
+ }
+ /* the marked dominant tensions, kept exactly as left;
+    a save from before tensions existed has none, so
+    every Jazz progression starts on its written
+    dominant (plain V7, the ♭9 in 2ø-5♭9-1) */
+ if(savedPrefs.progTensions&&
+    typeof savedPrefs.progTensions==="object"){
+  Object.keys(PROG_DOMINANT).forEach(function(k){
+   var arr=savedPrefs.progTensions[k];
+   if(!Array.isArray(arr))return;
+   var clean=PROG_TENSIONS.map(function(tn){return tn.key;})
+    .filter(function(key){return arr.indexOf(key)>=0;});
+   if(clean.length)state.progTensions[k]=clean;
   });
  }
  if(typeof savedPrefs.volumePct==="number"&&isFinite(savedPrefs.volumePct)){
@@ -15296,23 +15656,57 @@ function newQuestion(play){
   return;
  }
  var idx=pool[Math.floor(Math.random()*pool.length)];
- if(state.question&&pool.length>1){var guard=0;while(idx===state.question.idx&&guard++<8)idx=pool[Math.floor(Math.random()*pool.length)];}
- state.question={idx:idx,root:rootMidi()};
+ /* with three or more choices the previous answer is
+    not repeated straight away, so the exercise always
+    moves on. With exactly two choices (Major and Minor
+    triads, say) that same rule forced a strict
+    alternation, minor, major, minor, major, and the
+    next answer could be known before it sounded
+    (reported 2026-12-31). Two choices therefore draw
+    freely every time: the same answer can come again,
+    and neither answer can be predicted from the last */
+ if(state.question&&pool.length>2){var guard=0;while(idx===state.question.idx&&guard++<8)idx=pool[Math.floor(Math.random()*pool.length)];}
+ /* when a two-choice draw does repeat the answer, it
+    still sounds from a new root, so the exercise is
+    never the identical one twice in a row */
+ var root=rootMidi();
+ if(state.question&&pool.length===2&&idx===state.question.idx){
+  var rguard=0;
+  while(root===state.question.root&&rguard++<8)root=rootMidi();
+ }
+ /* a Jazz progression's dominant tension is drawn once,
+    here, from the tensions marked for it in Select, and
+    kept with the question, so Replay hears the very
+    same dominant again; the answer is the progression */
+ state.question={idx:idx,root:root,
+  tension:state.cat==="progressions"?drawProgTension(idx):null};
  state.answered=false;state.played=false;
  stopTimer();renderAnswers(!!play);setStatus("Tap to play","");
  $("ansHint").textContent=t(DATA[state.cat].hint);
  if(play)playQuestion();
 }
-function eventsForItem(idx,root){
+function eventsForItem(idx,root,tensionKey){
  var notes=DATA[state.cat].items[idx][2];
- if(state.cat==="progressions")
-  return notes.map(function(ch){return ch.map(function(n){return root+n;});});
+ if(state.cat==="progressions"){
+  /* the exercise passes its drawn tension; a speaker
+     preview passes none and draws one of the marked
+     tensions on the spot, so tapping the speaker again
+     can hear another marked colour of the same
+     progression, exactly as the next exercise may */
+  var chords=progChordsWithTension(idx,
+   tensionKey===undefined?drawProgTension(idx):tensionKey);
+  return chords.map(function(ch){
+   return ch.map(function(n){return root+n;});});
+ }
  var seq=notes.map(function(n){return root+n;});
  if(state.dir==="together")return [seq];
  if(state.dir==="descending")seq=seq.slice().reverse();
  return seq.map(function(n){return [n];});
 }
-function eventsFor(){return eventsForItem(state.question.idx,state.question.root);}
+function eventsFor(){
+ return eventsForItem(state.question.idx,state.question.root,
+  state.question.tension);
+}
 /* one shared player for the exercise AND every preview, so hearing an answer
    after failing (or in the exercise selection) always follows the speed
    slider, direction and register exactly like the exercise itself.
@@ -16210,7 +16604,12 @@ function playQuestion(firstDelay){
    setStatus("Sound didn't load — tap Play again","bad");
    return;
   }
-  if(!state.played){analyticsEvent("exercise-started-"+state.cat);analyticsEvent("instrument-"+state.instrument);}
+  /* analytics: an exercise counts as started (and its instrument as
+     used) the first time it actually sounds; Replay does not recount */
+  if(!state.played){
+   analyticsEvent("exercise-started-"+state.cat);
+   analyticsEvent("instrument-"+state.instrument);
+  }
   state.played=true;
   $("playBtn").classList.add("playing");
   setStatus("Listen…","");
@@ -18646,8 +19045,10 @@ addHapticOverlay($("goalMinus"));addHapticOverlay($("goalPlus"));
 /* reset to defaults: every saved setting back to how the app
    started — Intervals, everything selected except Scales,
    which returns to its original twelve, and Progressions,
-   which returns to its six core Jazz moves, Ascending, Mix, Timer Off with 3/5/7/10 buttons,
-   speed 1.0x, goal 20, Both names, Piano A, volume 100%,
+   which returns to its six core Jazz moves with each
+   dominant back to its written tension, Ascending, Mix, Timer Off with 3/5/7/10 buttons,
+   speed 1.0x, goal 20, Both names for chords and
+   intervals and Roman for progressions, Piano A, volume 100%,
    click on with sound 1, vibrate on. Progress (streak, score,
    weak spots) is not a setting and stays. Two taps, so it
    never happens by
@@ -18656,13 +19057,14 @@ function resetToDefaults(){
  state.cat="intervals";state.dir="ascending";state.reg="mix";
  state.timer=0;state.timerOpts=[3,5,7,10];state.autoNext=3;
  state.autoOpts=[1,3,5,7];autoLast=3;
- state.goal=20;state.naming="both";state.progNaming="both";
+ state.goal=20;state.naming="both";state.progNaming="roman";
  state.instrument="pianoC";loadSamples();
  Object.keys(DATA).forEach(function(k){
   state.selected[k]=DATA[k].items.map(function(_,i){return i;});
  });
  state.selected.scales=SCALE_DEFAULT.slice();
  state.selected.progressions=PROG_DEFAULT.slice();
+ state.progTensions=copyProgTensions(null);
  clickMuted=false;clickChoice="wood6";vibrateOn=true;
  Array.prototype.forEach.call($("dirSeg").children,function(b){
   b.classList.toggle("sel",b.dataset.dir===state.dir);
@@ -19106,6 +19508,39 @@ function renderSelTools(){
  $("selectNone").classList.toggle("on",none);
  $("selectNone").setAttribute("aria-pressed",none);
 }
+/* marking a dominant tension under a Jazz progression:
+   one or more stay marked, and the last marked one
+   cannot be unmarked — there is always a dominant to
+   hear — so tapping it only shakes the key a little.
+   The progression's own tick is never touched, and the
+   next exercise is drawn again from the new marks, the
+   way ticking a row redraws it */
+function toggleProgTension(idx,key,chip){
+ var keys=progTensionKeys(idx).slice(),pos=keys.indexOf(key);
+ if(pos>=0){
+  if(keys.length===1){
+   if(chip&&!reducedMotion()){
+    chip.classList.remove("refuse");
+    void chip.offsetWidth;
+    chip.classList.add("refuse");
+   }
+   return;
+  }
+  keys.splice(pos,1);
+ }else{
+  keys.push(key);
+  keys=PROG_TENSIONS.map(function(tn){return tn.key;})
+   .filter(function(k){return keys.indexOf(k)>=0;});
+ }
+ state.progTensions[idx]=keys;
+ savePrefs();clickSound();haptic(false);
+ if(chip){
+  var on=keys.indexOf(key)>=0;
+  chip.classList.toggle("on",on);
+  chip.setAttribute("aria-pressed",on);
+ }
+ newQuestion(false);
+}
 function renderSelectSheet(){
  var total=DATA[state.cat].items.length,sel=state.selected[state.cat].length;
  renderSelTools();
@@ -19122,6 +19557,10 @@ function renderSelectSheet(){
  if(state.cat==="progressions"){
   PROG_GROUPS.forEach(function(g,gi){
    entries.push({group:g,gi:gi});
+   /* one short line under the Jazz heading saying what
+      the tension keys under its progressions do; it
+      scrolls away with the list, the heading stays */
+   if(gi===0)entries.push({tensionNote:true});
    g.items.forEach(function(idx){
     entries.push({item:DATA.progressions.items[idx],idx:idx});});
   });
@@ -19143,6 +19582,13 @@ function renderSelectSheet(){
    head.innerHTML="<span>"+t(entry.group.label)+"</span>"+
     "<span class='selgroupcount' data-group='"+entry.gi+"'></span>";
    list.appendChild(head);
+   return;
+  }
+  if(entry.tensionNote){
+   var note=document.createElement("div");
+   note.className="selgroupnote";
+   note.textContent=t("Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.");
+   list.appendChild(note);
    return;
   }
   var item=entry.item,idx=entry.idx;
@@ -19169,6 +19615,41 @@ function renderSelectSheet(){
    if(Math.abs(e.clientX-downX)>10||Math.abs(e.clientY-downY)>10)
     dragged=true;},true);
   row.addEventListener("pointercancel",function(){dragged=true;},true);
+  /* a Jazz progression with a V chord carries its
+     dominant tension keys under its name: V7, V7♭9,
+     V7♯9, V7♯11, V13, one or more marked. The keys sit
+     above the row's switch layer, like the speaker, so
+     marking a tension never ticks the progression, and
+     a drag that scrolls the list marks nothing */
+  if(state.cat==="progressions"&&
+     PROG_DOMINANT[idx]!==undefined){
+   row.classList.add("hastensions");
+   var trow=document.createElement("span");
+   trow.className="progtensions";
+   trow.setAttribute("role","group");
+   trow.setAttribute("aria-label",t("Dominant tensions"));
+   /* a tap in the small gaps between the keys is a
+      miss, not a choice: it neither marks a tension
+      nor ticks or unticks the progression */
+   trow.onclick=function(e){e.stopPropagation();};
+   PROG_TENSIONS.forEach(function(tn){
+    var chip=document.createElement("button");
+    chip.type="button";chip.className="progtension";
+    var chipOn=progTensionKeys(idx).indexOf(tn.key)>=0;
+    if(chipOn)chip.classList.add("on");
+    chip.textContent=tn.label;
+    chip.setAttribute("aria-pressed",chipOn);
+    chip.setAttribute("aria-label",tn.label);
+    chip.onclick=function(e){
+     e.stopPropagation();e.preventDefault();
+     if(dragged){dragged=false;return;}
+     toggleProgTension(idx,tn.key,chip);
+    };
+    addHapticOverlay(chip);
+    trow.appendChild(chip);
+   });
+   row.querySelector(".selname").appendChild(trow);
+  }
   var play=document.createElement("button");
   play.className="selplay";play.innerHTML=SPEAKER_ICON;
   play.setAttribute("aria-label","Hear "+item[0]);play.title="Hear it";
@@ -19485,6 +19966,8 @@ es:{
  "Tap again to reset":"Toca otra vez para restablecer","Back to defaults ✓":"Restablecido ✓",
  "Done":"Listo","Select All":"Todo","None":"Ninguno",
  "Choose which one you want to practice.":"Elige cuáles quieres practicar.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tensiones de la dominante: marca una o más y cada ejercicio sortea una. La respuesta sigue siendo la progresión.",
+ "Dominant tensions":"Tensiones de la dominante",
  "Pick at least 2 to practice":"Elige al menos 2 para practicar",
  "LANGUAGE":"IDIOMA","Choose the language of the app.":"Elige el idioma de la app.",
  "AUTO-CONTINUE":"CONTINUAR SOLO","Auto next":"Siguiente solo",
@@ -19501,7 +19984,7 @@ es:{
  "Start playing":"Empezar a jugar",
  "On iPhone: tap Share, then Add to Home Screen.":"En iPhone: toca Compartir y luego Añadir a pantalla de inicio.",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"En Android: abre esta página en Chrome, toca el menú ⋮, luego Añadir a pantalla de inicio, y elige Instalar, no Crear acceso directo.",
- "Tap Share":"Toca Compartir","The square with the arrow, at the bottom of Safari":"El cuadrado con la flecha, abajo en Safari","Tap the arrow to see more":"Toca la flecha para ver más","It opens all the options. You can also scroll down":"Abre todas las opciones. También puedes bajar","Tap Add to Home Screen":"Toca Añadir a pantalla de inicio","Keep scrolling down if you don't see it yet":"Sigue bajando si aún no lo ves","Tap Add":"Toca Añadir","Top right corner. That's it!":"Arriba a la derecha. ¡Eso es todo!","Tap the ⋮ menu":"Toca el menú ⋮","Top right corner of Chrome":"Arriba a la derecha en Chrome","Tap Install app":"Toca Instalar app","Or Add to Home screen, if that's what you see":"O Añadir a pantalla de inicio, si es lo que ves","Tap Install":"Toca Instalar","Choose Install, not Create shortcut":"Elige Instalar, no Crear acceso directo"
+ "Coming from Instagram or Messenger?":"¿Vienes de Instagram o Messenger?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Toca ⋯ arriba y luego Abrir en navegador externo. Sáltate esto si ya estás en Safari.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Toca ⋮ arriba y luego Abrir en navegador externo. Sáltate esto si ya estás en Chrome.","Tap Share":"Toca Compartir","The square with the arrow, at the bottom of Safari":"El cuadrado con la flecha, abajo en Safari","Tap the arrow to see more":"Toca la flecha para ver más","It opens all the options. You can also scroll down":"Abre todas las opciones. También puedes bajar","Tap Add to Home Screen":"Toca Añadir a pantalla de inicio","Keep scrolling down if you don't see it yet":"Sigue bajando si aún no lo ves","Tap Add":"Toca Añadir","Top right corner. That's it!":"Arriba a la derecha. ¡Eso es todo!","Tap the ⋮ menu":"Toca el menú ⋮","Top right corner of Chrome":"Arriba a la derecha en Chrome","Tap Install app":"Toca Instalar app","Or Add to Home screen, if that's what you see":"O Añadir a pantalla de inicio, si es lo que ves","Tap Install":"Toca Instalar","Choose Install, not Create shortcut":"Elige Instalar, no Crear acceso directo"
 },
 pt:{
  "Made with ❤️ for all musicians":"Feito com ❤️ para todos os músicos",
@@ -19539,6 +20022,8 @@ pt:{
  "Tap again to reset":"Toque de novo para restaurar","Back to defaults ✓":"Restaurado ✓",
  "Done":"Pronto","Select All":"Tudo","None":"Nenhum",
  "Choose which one you want to practice.":"Escolha quais você quer praticar.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tensões da dominante: marque uma ou mais e cada exercício sorteia uma. A resposta continua sendo a progressão.",
+ "Dominant tensions":"Tensões da dominante",
  "Pick at least 2 to practice":"Escolha pelo menos 2 para praticar",
  "LANGUAGE":"IDIOMA","Choose the language of the app.":"Escolha o idioma do app.",
  "AUTO-CONTINUE":"CONTINUAR SOZINHO","Auto next":"Próxima sozinha",
@@ -19555,7 +20040,7 @@ pt:{
  "Start playing":"Começar a jogar",
  "On iPhone: tap Share, then Add to Home Screen.":"No iPhone: toque em Compartilhar e depois Adicionar à Tela de Início.",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"No Android: abra esta página no Chrome, toque no menu ⋮, depois Adicionar à tela inicial, e escolha Instalar, não Criar atalho.",
- "Tap Share":"Toque em Compartilhar","The square with the arrow, at the bottom of Safari":"O quadrado com a seta, embaixo no Safari","Tap the arrow to see more":"Toque na seta para ver mais","It opens all the options. You can also scroll down":"Abre todas as opções. Você também pode rolar para baixo","Tap Add to Home Screen":"Toque em Adicionar à Tela de Início","Keep scrolling down if you don't see it yet":"Continue rolando se ainda não aparecer","Tap Add":"Toque em Adicionar","Top right corner. That's it!":"No canto superior direito. Pronto!","Tap the ⋮ menu":"Toque no menu ⋮","Top right corner of Chrome":"No canto superior direito do Chrome","Tap Install app":"Toque em Instalar app","Or Add to Home screen, if that's what you see":"Ou Adicionar à tela inicial, se for o que aparece","Tap Install":"Toque em Instalar","Choose Install, not Create shortcut":"Escolha Instalar, não Criar atalho"
+ "Coming from Instagram or Messenger?":"Veio do Instagram ou do Messenger?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Toque em ⋯ no topo e depois em Abrir no navegador externo. Pule isto se já estiver no Safari.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Toque em ⋮ no topo e depois em Abrir no navegador externo. Pule isto se já estiver no Chrome.","Tap Share":"Toque em Compartilhar","The square with the arrow, at the bottom of Safari":"O quadrado com a seta, embaixo no Safari","Tap the arrow to see more":"Toque na seta para ver mais","It opens all the options. You can also scroll down":"Abre todas as opções. Você também pode rolar para baixo","Tap Add to Home Screen":"Toque em Adicionar à Tela de Início","Keep scrolling down if you don't see it yet":"Continue rolando se ainda não aparecer","Tap Add":"Toque em Adicionar","Top right corner. That's it!":"No canto superior direito. Pronto!","Tap the ⋮ menu":"Toque no menu ⋮","Top right corner of Chrome":"No canto superior direito do Chrome","Tap Install app":"Toque em Instalar app","Or Add to Home screen, if that's what you see":"Ou Adicionar à tela inicial, se for o que aparece","Tap Install":"Toque em Instalar","Choose Install, not Create shortcut":"Escolha Instalar, não Criar atalho"
 },
 he:{
  "Made with ❤️ for all musicians":"נעשה עם ❤️ לכל המוזיקאים",
@@ -19593,6 +20078,8 @@ he:{
  "Tap again to reset":"לחצו שוב לאיפוס","Back to defaults ✓":"חזר לברירת מחדל ✓",
  "Done":"סיום","Select All":"הכול","None":"כלום",
  "Choose which one you want to practice.":"בחרו מה לתרגל.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"טנשנים על הדומיננטה: סמנו אחד או יותר, וכל תרגיל מגריל אחד מהם. התשובה נשארת המהלך.",
+ "Dominant tensions":"טנשנים על הדומיננטה",
  "Pick at least 2 to practice":"בחרו לפחות 2 לתרגול",
  "LANGUAGE":"שפה","Choose the language of the app.":"בחרו את שפת האפליקציה.",
  "AUTO-CONTINUE":"המשך אוטומטי","Auto next":"הבא אוטומטי",
@@ -19609,7 +20096,7 @@ he:{
  "Start playing":"להתחיל לשחק",
  "On iPhone: tap Share, then Add to Home Screen.":"באייפון: לחצו על שיתוף, ואז הוספה למסך הבית.",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"באנדרואיד: פתחו את הדף הזה ב־Chrome, לחצו על תפריט ⋮, ואז הוספה למסך הבית, ובחרו התקנה, לא יצירת קיצור דרך.",
- "Tap Share":"לחצו על שיתוף","The square with the arrow, at the bottom of Safari":"הריבוע עם החץ, למטה בספארי","Tap the arrow to see more":"לחצו על החץ כדי לראות עוד","It opens all the options. You can also scroll down":"זה פותח את כל האפשרויות. אפשר גם לגלול למטה","Tap Add to Home Screen":"לחצו על הוספה למסך הבית","Keep scrolling down if you don't see it yet":"המשיכו לגלול למטה אם עדיין לא רואים","Tap Add":"לחצו על הוספה","Top right corner. That's it!":"בפינה הימנית למעלה. זה הכול!","Tap the ⋮ menu":"לחצו על תפריט ⋮","Top right corner of Chrome":"בפינה הימנית למעלה בכרום","Tap Install app":"לחצו על התקנת האפליקציה","Or Add to Home screen, if that's what you see":"או הוספה למסך הבית, אם זה מה שרואים","Tap Install":"לחצו על התקנה","Choose Install, not Create shortcut":"בחרו התקנה, לא יצירת קיצור דרך"
+ "Coming from Instagram or Messenger?":"באתם מאינסטגרם או ממסנג'ר?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"לחצו על ⋯ למעלה, ואז על פתיחה בדפדפן חיצוני. דלגו על זה אם אתם כבר בספארי.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"לחצו על ⋮ למעלה, ואז על פתיחה בדפדפן חיצוני. דלגו על זה אם אתם כבר בכרום.","Tap Share":"לחצו על שיתוף","The square with the arrow, at the bottom of Safari":"הריבוע עם החץ, למטה בספארי","Tap the arrow to see more":"לחצו על החץ כדי לראות עוד","It opens all the options. You can also scroll down":"זה פותח את כל האפשרויות. אפשר גם לגלול למטה","Tap Add to Home Screen":"לחצו על הוספה למסך הבית","Keep scrolling down if you don't see it yet":"המשיכו לגלול למטה אם עדיין לא רואים","Tap Add":"לחצו על הוספה","Top right corner. That's it!":"בפינה הימנית למעלה. זה הכול!","Tap the ⋮ menu":"לחצו על תפריט ⋮","Top right corner of Chrome":"בפינה הימנית למעלה בכרום","Tap Install app":"לחצו על התקנת האפליקציה","Or Add to Home screen, if that's what you see":"או הוספה למסך הבית, אם זה מה שרואים","Tap Install":"לחצו על התקנה","Choose Install, not Create shortcut":"בחרו התקנה, לא יצירת קיצור דרך"
 },
 fr:{
  "Made with ❤️ for all musicians":"Fait avec ❤️ pour tous les musiciens",
@@ -19647,6 +20134,8 @@ fr:{
  "Tap again to reset":"Touchez encore pour réinitialiser","Back to defaults ✓":"Réinitialisé ✓",
  "Done":"Terminé","Select All":"Tout","None":"Aucun",
  "Choose which one you want to practice.":"Choisissez ceux que vous voulez travailler.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tensions de la dominante : cochez-en une ou plusieurs, chaque exercice en tire une. La réponse reste la progression.",
+ "Dominant tensions":"Tensions de la dominante",
  "Pick at least 2 to practice":"Choisissez-en au moins 2",
  "LANGUAGE":"LANGUE","Choose the language of the app.":"Choisissez la langue de l'app.",
  "AUTO-CONTINUE":"SUITE AUTOMATIQUE","Auto next":"Suivant auto",
@@ -19663,7 +20152,7 @@ fr:{
  "Start playing":"Commencer à jouer",
  "On iPhone: tap Share, then Add to Home Screen.":"Sur iPhone : touchez Partager, puis Sur l'écran d'accueil.",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"Sur Android : ouvrez cette page dans Chrome, touchez le menu ⋮, puis Ajouter à l'écran d'accueil, et choisissez Installer, pas Créer un raccourci.",
- "Tap Share":"Touchez Partager","The square with the arrow, at the bottom of Safari":"Le carré avec la flèche, en bas de Safari","Tap the arrow to see more":"Touchez la flèche pour voir plus","It opens all the options. You can also scroll down":"Ça ouvre toutes les options. Vous pouvez aussi faire défiler","Tap Add to Home Screen":"Touchez Sur l'écran d'accueil","Keep scrolling down if you don't see it yet":"Continuez à faire défiler si vous ne le voyez pas encore","Tap Add":"Touchez Ajouter","Top right corner. That's it!":"En haut à droite. C'est tout !","Tap the ⋮ menu":"Touchez le menu ⋮","Top right corner of Chrome":"En haut à droite de Chrome","Tap Install app":"Touchez Installer l'application","Or Add to Home screen, if that's what you see":"Ou Ajouter à l'écran d'accueil, si c'est ce que vous voyez","Tap Install":"Touchez Installer","Choose Install, not Create shortcut":"Choisissez Installer, pas Créer un raccourci"
+ "Coming from Instagram or Messenger?":"Vous venez d'Instagram ou de Messenger ?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Touchez ⋯ en haut, puis Ouvrir dans un navigateur externe. Ignorez ceci si vous êtes déjà dans Safari.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Touchez ⋮ en haut, puis Ouvrir dans un navigateur externe. Ignorez ceci si vous êtes déjà dans Chrome.","Tap Share":"Touchez Partager","The square with the arrow, at the bottom of Safari":"Le carré avec la flèche, en bas de Safari","Tap the arrow to see more":"Touchez la flèche pour voir plus","It opens all the options. You can also scroll down":"Ça ouvre toutes les options. Vous pouvez aussi faire défiler","Tap Add to Home Screen":"Touchez Sur l'écran d'accueil","Keep scrolling down if you don't see it yet":"Continuez à faire défiler si vous ne le voyez pas encore","Tap Add":"Touchez Ajouter","Top right corner. That's it!":"En haut à droite. C'est tout !","Tap the ⋮ menu":"Touchez le menu ⋮","Top right corner of Chrome":"En haut à droite de Chrome","Tap Install app":"Touchez Installer l'application","Or Add to Home screen, if that's what you see":"Ou Ajouter à l'écran d'accueil, si c'est ce que vous voyez","Tap Install":"Touchez Installer","Choose Install, not Create shortcut":"Choisissez Installer, pas Créer un raccourci"
 },
 de:{
  "Made with ❤️ for all musicians":"Mit ❤️ für alle Musiker gemacht",
@@ -19701,6 +20190,8 @@ de:{
  "Tap again to reset":"Nochmal tippen zum Zurücksetzen","Back to defaults ✓":"Zurückgesetzt ✓",
  "Done":"Fertig","Select All":"Alle","None":"Keine",
  "Choose which one you want to practice.":"Wähle, welche du üben willst.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Dominant-Tensions: eine oder mehrere markieren, jede Übung zieht eine davon. Die Antwort bleibt die Progression.",
+ "Dominant tensions":"Dominant-Tensions",
  "Pick at least 2 to practice":"Wähle mindestens 2",
  "LANGUAGE":"SPRACHE","Choose the language of the app.":"Wähle die Sprache der App.",
  "AUTO-CONTINUE":"AUTOMATISCH WEITER","Auto next":"Auto weiter",
@@ -19717,7 +20208,7 @@ de:{
  "Start playing":"Losspielen",
  "On iPhone: tap Share, then Add to Home Screen.":"Auf dem iPhone: Teilen antippen, dann Zum Home-Bildschirm.",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"Auf Android: Öffne diese Seite in Chrome, tippe auf das ⋮-Menü, dann Zum Startbildschirm hinzufügen, und wähle Installieren, nicht Verknüpfung erstellen.",
- "Tap Share":"Tippe auf Teilen","The square with the arrow, at the bottom of Safari":"Das Quadrat mit dem Pfeil, unten in Safari","Tap the arrow to see more":"Tippe auf den Pfeil für mehr","It opens all the options. You can also scroll down":"Das öffnet alle Optionen. Du kannst auch scrollen","Tap Add to Home Screen":"Tippe auf Zum Home-Bildschirm","Keep scrolling down if you don't see it yet":"Scrolle weiter, wenn du es noch nicht siehst","Tap Add":"Tippe auf Hinzufügen","Top right corner. That's it!":"Oben rechts. Das ist alles!","Tap the ⋮ menu":"Tippe auf das ⋮-Menü","Top right corner of Chrome":"Oben rechts in Chrome","Tap Install app":"Tippe auf App installieren","Or Add to Home screen, if that's what you see":"Oder Zum Startbildschirm hinzufügen, wenn du das siehst","Tap Install":"Tippe auf Installieren","Choose Install, not Create shortcut":"Wähle Installieren, nicht Verknüpfung erstellen"
+ "Coming from Instagram or Messenger?":"Kommst du von Instagram oder Messenger?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Tippe oben auf ⋯ und dann auf Im externen Browser öffnen. Überspringe das, wenn du schon in Safari bist.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Tippe oben auf ⋮ und dann auf Im externen Browser öffnen. Überspringe das, wenn du schon in Chrome bist.","Tap Share":"Tippe auf Teilen","The square with the arrow, at the bottom of Safari":"Das Quadrat mit dem Pfeil, unten in Safari","Tap the arrow to see more":"Tippe auf den Pfeil für mehr","It opens all the options. You can also scroll down":"Das öffnet alle Optionen. Du kannst auch scrollen","Tap Add to Home Screen":"Tippe auf Zum Home-Bildschirm","Keep scrolling down if you don't see it yet":"Scrolle weiter, wenn du es noch nicht siehst","Tap Add":"Tippe auf Hinzufügen","Top right corner. That's it!":"Oben rechts. Das ist alles!","Tap the ⋮ menu":"Tippe auf das ⋮-Menü","Top right corner of Chrome":"Oben rechts in Chrome","Tap Install app":"Tippe auf App installieren","Or Add to Home screen, if that's what you see":"Oder Zum Startbildschirm hinzufügen, wenn du das siehst","Tap Install":"Tippe auf Installieren","Choose Install, not Create shortcut":"Wähle Installieren, nicht Verknüpfung erstellen"
 },
 it:{
  "Made with ❤️ for all musicians":"Fatto con ❤️ per tutti i musicisti",
@@ -19755,6 +20246,8 @@ it:{
  "Tap again to reset":"Tocca ancora per ripristinare","Back to defaults ✓":"Ripristinato ✓",
  "Done":"Fatto","Select All":"Tutto","None":"Nessuno",
  "Choose which one you want to practice.":"Scegli quali vuoi esercitare.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tensioni della dominante: segnone una o più e ogni esercizio ne estrae una. La risposta resta la progressione.",
+ "Dominant tensions":"Tensioni della dominante",
  "Pick at least 2 to practice":"Scegline almeno 2",
  "LANGUAGE":"LINGUA","Choose the language of the app.":"Scegli la lingua dell'app.",
  "AUTO-CONTINUE":"CONTINUA DA SOLO","Auto next":"Prossimo auto",
@@ -19771,7 +20264,7 @@ it:{
  "Start playing":"Inizia a giocare",
  "On iPhone: tap Share, then Add to Home Screen.":"Su iPhone: tocca Condividi, poi Aggiungi alla schermata Home.",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"Su Android: apri questa pagina in Chrome, tocca il menu ⋮, poi Aggiungi a schermata Home, e scegli Installa, non Crea scorciatoia.",
- "Tap Share":"Tocca Condividi","The square with the arrow, at the bottom of Safari":"Il quadrato con la freccia, in basso in Safari","Tap the arrow to see more":"Tocca la freccia per vedere altro","It opens all the options. You can also scroll down":"Apre tutte le opzioni. Puoi anche scorrere in giù","Tap Add to Home Screen":"Tocca Aggiungi alla schermata Home","Keep scrolling down if you don't see it yet":"Continua a scorrere se non lo vedi ancora","Tap Add":"Tocca Aggiungi","Top right corner. That's it!":"In alto a destra. Fatto!","Tap the ⋮ menu":"Tocca il menu ⋮","Top right corner of Chrome":"In alto a destra in Chrome","Tap Install app":"Tocca Installa app","Or Add to Home screen, if that's what you see":"O Aggiungi a schermata Home, se vedi quello","Tap Install":"Tocca Installa","Choose Install, not Create shortcut":"Scegli Installa, non Crea scorciatoia"
+ "Coming from Instagram or Messenger?":"Arrivi da Instagram o Messenger?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Tocca ⋯ in alto, poi Apri in browser esterno. Salta questo se sei già in Safari.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Tocca ⋮ in alto, poi Apri in browser esterno. Salta questo se sei già in Chrome.","Tap Share":"Tocca Condividi","The square with the arrow, at the bottom of Safari":"Il quadrato con la freccia, in basso in Safari","Tap the arrow to see more":"Tocca la freccia per vedere altro","It opens all the options. You can also scroll down":"Apre tutte le opzioni. Puoi anche scorrere in giù","Tap Add to Home Screen":"Tocca Aggiungi alla schermata Home","Keep scrolling down if you don't see it yet":"Continua a scorrere se non lo vedi ancora","Tap Add":"Tocca Aggiungi","Top right corner. That's it!":"In alto a destra. Fatto!","Tap the ⋮ menu":"Tocca il menu ⋮","Top right corner of Chrome":"In alto a destra in Chrome","Tap Install app":"Tocca Installa app","Or Add to Home screen, if that's what you see":"O Aggiungi a schermata Home, se vedi quello","Tap Install":"Tocca Installa","Choose Install, not Create shortcut":"Scegli Installa, non Crea scorciatoia"
 },
 ru:{
  "Made with ❤️ for all musicians":"Сделано с ❤️ для всех музыкантов",
@@ -19809,6 +20302,8 @@ ru:{
  "Tap again to reset":"Нажмите ещё раз для сброса","Back to defaults ✓":"Сброшено ✓",
  "Done":"Готово","Select All":"Все","None":"Ничего",
  "Choose which one you want to practice.":"Выберите, что практиковать.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Теншены доминанты: отметьте один или несколько, и каждое упражнение выберет один из них. Ответом остаётся прогрессия.",
+ "Dominant tensions":"Теншены доминанты",
  "Pick at least 2 to practice":"Выберите хотя бы 2",
  "LANGUAGE":"ЯЗЫК","Choose the language of the app.":"Выберите язык приложения.",
  "AUTO-CONTINUE":"АВТОПРОДОЛЖЕНИЕ","Auto next":"Следующий авто",
@@ -19825,7 +20320,7 @@ ru:{
  "Start playing":"Начать играть",
  "On iPhone: tap Share, then Add to Home Screen.":"На iPhone: нажмите «Поделиться», затем «На экран „Домой“».",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"На Android: откройте эту страницу в Chrome, нажмите меню ⋮, затем «Добавить на главный экран» и выберите «Установить», а не «Создать ярлык».",
- "Tap Share":"Нажмите «Поделиться»","The square with the arrow, at the bottom of Safari":"Квадрат со стрелкой, внизу Safari","Tap the arrow to see more":"Нажмите стрелку, чтобы увидеть ещё","It opens all the options. You can also scroll down":"Откроются все варианты. Можно также прокрутить вниз","Tap Add to Home Screen":"Нажмите «На экран „Домой“»","Keep scrolling down if you don't see it yet":"Прокрутите ещё, если пока не видно","Tap Add":"Нажмите «Добавить»","Top right corner. That's it!":"В правом верхнем углу. Готово!","Tap the ⋮ menu":"Нажмите меню ⋮","Top right corner of Chrome":"В правом верхнем углу Chrome","Tap Install app":"Нажмите «Установить приложение»","Or Add to Home screen, if that's what you see":"Или «Добавить на главный экран», если видите это","Tap Install":"Нажмите «Установить»","Choose Install, not Create shortcut":"Выберите «Установить», а не «Создать ярлык»"
+ "Coming from Instagram or Messenger?":"Вы пришли из Instagram или Messenger?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Нажмите ⋯ вверху, затем «Открыть во внешнем браузере». Пропустите это, если вы уже в Safari.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Нажмите ⋮ вверху, затем «Открыть во внешнем браузере». Пропустите это, если вы уже в Chrome.","Tap Share":"Нажмите «Поделиться»","The square with the arrow, at the bottom of Safari":"Квадрат со стрелкой, внизу Safari","Tap the arrow to see more":"Нажмите стрелку, чтобы увидеть ещё","It opens all the options. You can also scroll down":"Откроются все варианты. Можно также прокрутить вниз","Tap Add to Home Screen":"Нажмите «На экран „Домой“»","Keep scrolling down if you don't see it yet":"Прокрутите ещё, если пока не видно","Tap Add":"Нажмите «Добавить»","Top right corner. That's it!":"В правом верхнем углу. Готово!","Tap the ⋮ menu":"Нажмите меню ⋮","Top right corner of Chrome":"В правом верхнем углу Chrome","Tap Install app":"Нажмите «Установить приложение»","Or Add to Home screen, if that's what you see":"Или «Добавить на главный экран», если видите это","Tap Install":"Нажмите «Установить»","Choose Install, not Create shortcut":"Выберите «Установить», а не «Создать ярлык»"
 },
 ar:{
  "Made with ❤️ for all musicians":"صُنع بـ ❤️ لكل الموسيقيين",
@@ -19863,6 +20358,8 @@ ar:{
  "Tap again to reset":"اضغط مرة أخرى للإعادة","Back to defaults ✓":"تمت الإعادة ✓",
  "Done":"تم","Select All":"الكل","None":"لا شيء",
  "Choose which one you want to practice.":"اختر ما تريد التمرّن عليه.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"توترات الدومينانت: حدّد واحدًا أو أكثر، وكل تمرين يسحب واحدًا منها. تبقى الإجابة هي التتابع.",
+ "Dominant tensions":"توترات الدومينانت",
  "Pick at least 2 to practice":"اختر 2 على الأقل",
  "LANGUAGE":"اللغة","Choose the language of the app.":"اختر لغة التطبيق.",
  "AUTO-CONTINUE":"المتابعة التلقائية","Auto next":"التالي تلقائيًا",
@@ -19879,7 +20376,7 @@ ar:{
  "Start playing":"ابدأ اللعب",
  "On iPhone: tap Share, then Add to Home Screen.":"على آيفون: اضغط مشاركة، ثم إضافة إلى الشاشة الرئيسية.",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"على أندرويد: افتح هذه الصفحة في Chrome، واضغط قائمة ⋮، ثم الإضافة إلى الشاشة الرئيسية، واختر التثبيت، لا إنشاء اختصار.",
- "Tap Share":"اضغط مشاركة","The square with the arrow, at the bottom of Safari":"المربع مع السهم، في أسفل Safari","Tap the arrow to see more":"اضغط السهم لرؤية المزيد","It opens all the options. You can also scroll down":"يفتح كل الخيارات. يمكنك أيضًا التمرير لأسفل","Tap Add to Home Screen":"اضغط إضافة إلى الشاشة الرئيسية","Keep scrolling down if you don't see it yet":"واصل التمرير لأسفل إذا لم تره بعد","Tap Add":"اضغط إضافة","Top right corner. That's it!":"في الزاوية العلوية اليمنى. هذا كل شيء!","Tap the ⋮ menu":"اضغط قائمة ⋮","Top right corner of Chrome":"في الزاوية العلوية اليمنى من Chrome","Tap Install app":"اضغط تثبيت التطبيق","Or Add to Home screen, if that's what you see":"أو الإضافة إلى الشاشة الرئيسية، إذا كان هذا ما تراه","Tap Install":"اضغط تثبيت","Choose Install, not Create shortcut":"اختر التثبيت، لا إنشاء اختصار"
+ "Coming from Instagram or Messenger?":"هل جئت من Instagram أو Messenger؟","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"اضغط ⋯ في الأعلى، ثم فتح في متصفح خارجي. تخطَّ هذا إذا كنت في Safari بالفعل.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"اضغط ⋮ في الأعلى، ثم فتح في متصفح خارجي. تخطَّ هذا إذا كنت في Chrome بالفعل.","Tap Share":"اضغط مشاركة","The square with the arrow, at the bottom of Safari":"المربع مع السهم، في أسفل Safari","Tap the arrow to see more":"اضغط السهم لرؤية المزيد","It opens all the options. You can also scroll down":"يفتح كل الخيارات. يمكنك أيضًا التمرير لأسفل","Tap Add to Home Screen":"اضغط إضافة إلى الشاشة الرئيسية","Keep scrolling down if you don't see it yet":"واصل التمرير لأسفل إذا لم تره بعد","Tap Add":"اضغط إضافة","Top right corner. That's it!":"في الزاوية العلوية اليمنى. هذا كل شيء!","Tap the ⋮ menu":"اضغط قائمة ⋮","Top right corner of Chrome":"في الزاوية العلوية اليمنى من Chrome","Tap Install app":"اضغط تثبيت التطبيق","Or Add to Home screen, if that's what you see":"أو الإضافة إلى الشاشة الرئيسية، إذا كان هذا ما تراه","Tap Install":"اضغط تثبيت","Choose Install, not Create shortcut":"اختر التثبيت، لا إنشاء اختصار"
 },
 nl:{
  "Made with ❤️ for all musicians":"Gemaakt met ❤️ voor alle muzikanten",
@@ -19917,6 +20414,8 @@ nl:{
  "Tap again to reset":"Tik nogmaals om te resetten","Back to defaults ✓":"Gereset ✓",
  "Done":"Klaar","Select All":"Alles","None":"Geen",
  "Choose which one you want to practice.":"Kies welke je wilt oefenen.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Dominant-tensions: markeer er een of meer, en elke oefening trekt er een. Het antwoord blijft de progressie.",
+ "Dominant tensions":"Dominant-tensions",
  "Pick at least 2 to practice":"Kies er minstens 2 om te oefenen",
  "LANGUAGE":"TAAL","Choose the language of the app.":"Kies de taal van de app.",
  "AUTO-CONTINUE":"AUTOMATISCH DOORGAAN","Auto next":"Auto volgende",
@@ -19933,7 +20432,7 @@ nl:{
  "Start playing":"Begin met spelen",
  "On iPhone: tap Share, then Add to Home Screen.":"Op iPhone: tik op Deel, daarna Zet op beginscherm.",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"Op Android: open deze pagina in Chrome, tik op het ⋮-menu, dan Toevoegen aan startscherm, en kies Installeren, niet Snelkoppeling maken.",
- "Tap Share":"Tik op Deel","The square with the arrow, at the bottom of Safari":"Het vierkant met de pijl, onderaan in Safari","Tap the arrow to see more":"Tik op de pijl om meer te zien","It opens all the options. You can also scroll down":"Dat opent alle opties. Je kunt ook omlaag scrollen","Tap Add to Home Screen":"Tik op Zet op beginscherm","Keep scrolling down if you don't see it yet":"Scroll verder als je het nog niet ziet","Tap Add":"Tik op Voeg toe","Top right corner. That's it!":"Rechtsboven. Dat is alles!","Tap the ⋮ menu":"Tik op het ⋮-menu","Top right corner of Chrome":"Rechtsboven in Chrome","Tap Install app":"Tik op App installeren","Or Add to Home screen, if that's what you see":"Of Toevoegen aan startscherm, als je dat ziet","Tap Install":"Tik op Installeren","Choose Install, not Create shortcut":"Kies Installeren, niet Snelkoppeling maken"
+ "Coming from Instagram or Messenger?":"Kom je van Instagram of Messenger?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Tik bovenaan op ⋯ en dan op Openen in externe browser. Sla dit over als je al in Safari zit.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Tik bovenaan op ⋮ en dan op Openen in externe browser. Sla dit over als je al in Chrome zit.","Tap Share":"Tik op Deel","The square with the arrow, at the bottom of Safari":"Het vierkant met de pijl, onderaan in Safari","Tap the arrow to see more":"Tik op de pijl om meer te zien","It opens all the options. You can also scroll down":"Dat opent alle opties. Je kunt ook omlaag scrollen","Tap Add to Home Screen":"Tik op Zet op beginscherm","Keep scrolling down if you don't see it yet":"Scroll verder als je het nog niet ziet","Tap Add":"Tik op Voeg toe","Top right corner. That's it!":"Rechtsboven. Dat is alles!","Tap the ⋮ menu":"Tik op het ⋮-menu","Top right corner of Chrome":"Rechtsboven in Chrome","Tap Install app":"Tik op App installeren","Or Add to Home screen, if that's what you see":"Of Toevoegen aan startscherm, als je dat ziet","Tap Install":"Tik op Installeren","Choose Install, not Create shortcut":"Kies Installeren, niet Snelkoppeling maken"
 },
 ja:{
  "Made with ❤️ for all musicians":"すべてのミュージシャンのために ❤️ で作りました",
@@ -19971,6 +20470,8 @@ ja:{
  "Tap again to reset":"もう一度タップしてリセット","Back to defaults ✓":"リセット済み ✓",
  "Done":"完了","Select All":"すべて","None":"なし",
  "Choose which one you want to practice.":"練習したいものを選んでください。",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"ドミナントのテンション：1つ以上選ぶと、練習ごとにその中から1つが選ばれます。答えはコード進行のままです。",
+ "Dominant tensions":"ドミナントのテンション",
  "Pick at least 2 to practice":"練習するものを2つ以上選んで",
  "LANGUAGE":"言語","Choose the language of the app.":"アプリの言語を選んでください。",
  "AUTO-CONTINUE":"自動で続ける","Auto next":"自動で次へ",
@@ -19987,7 +20488,7 @@ ja:{
  "Start playing":"プレイを始める",
  "On iPhone: tap Share, then Add to Home Screen.":"iPhoneでは：共有をタップして、ホーム画面に追加をタップしてください。",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"Androidでは：このページをChromeで開き、⋮メニューから「ホーム画面に追加」をタップし、「ショートカットを作成」ではなく「インストール」を選んでください。",
- "Tap Share":"共有をタップ","The square with the arrow, at the bottom of Safari":"Safariの下にある、矢印の付いた四角です","Tap the arrow to see more":"矢印をタップしてもっと見る","It opens all the options. You can also scroll down":"すべてのオプションが開きます。下にスクロールしてもOK","Tap Add to Home Screen":"ホーム画面に追加をタップ","Keep scrolling down if you don't see it yet":"まだ見えなければ下にスクロール","Tap Add":"追加をタップ","Top right corner. That's it!":"右上です。これで完了！","Tap the ⋮ menu":"⋮メニューをタップ","Top right corner of Chrome":"Chromeの右上です","Tap Install app":"アプリをインストールをタップ","Or Add to Home screen, if that's what you see":"またはホーム画面に追加と出たらそれを","Tap Install":"インストールをタップ","Choose Install, not Create shortcut":"ショートカットを作成ではなくインストールを選んで"
+ "Coming from Instagram or Messenger?":"InstagramやMessengerから来ましたか？","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"上の⋯をタップして、外部ブラウザで開くを選んでください。すでにSafariなら飛ばしてOKです。","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"上の⋮をタップして、外部ブラウザで開くを選んでください。すでにChromeなら飛ばしてOKです。","Tap Share":"共有をタップ","The square with the arrow, at the bottom of Safari":"Safariの下にある、矢印の付いた四角です","Tap the arrow to see more":"矢印をタップしてもっと見る","It opens all the options. You can also scroll down":"すべてのオプションが開きます。下にスクロールしてもOK","Tap Add to Home Screen":"ホーム画面に追加をタップ","Keep scrolling down if you don't see it yet":"まだ見えなければ下にスクロール","Tap Add":"追加をタップ","Top right corner. That's it!":"右上です。これで完了！","Tap the ⋮ menu":"⋮メニューをタップ","Top right corner of Chrome":"Chromeの右上です","Tap Install app":"アプリをインストールをタップ","Or Add to Home screen, if that's what you see":"またはホーム画面に追加と出たらそれを","Tap Install":"インストールをタップ","Choose Install, not Create shortcut":"ショートカットを作成ではなくインストールを選んで"
 },
 ko:{
  "Made with ❤️ for all musicians":"모든 음악가를 위해 ❤️ 로 만들었습니다",
@@ -20025,6 +20526,8 @@ ko:{
  "Tap again to reset":"다시 눌러 재설정","Back to defaults ✓":"재설정 완료 ✓",
  "Done":"완료","Select All":"모두","None":"없음",
  "Choose which one you want to practice.":"연습할 것을 선택하세요.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"도미넌트 텐션: 하나 이상 표시하면 연습마다 그중 하나가 뽑힙니다. 답은 코드 진행 그대로입니다.",
+ "Dominant tensions":"도미넌트 텐션",
  "Pick at least 2 to practice":"연습할 것을 2개 이상 선택하세요",
  "LANGUAGE":"언어","Choose the language of the app.":"앱 언어를 선택하세요.",
  "AUTO-CONTINUE":"자동 계속","Auto next":"자동으로 다음",
@@ -20041,7 +20544,7 @@ ko:{
  "Start playing":"플레이 시작",
  "On iPhone: tap Share, then Add to Home Screen.":"iPhone에서는 공유를 누른 뒤 홈 화면에 추가를 누르세요.",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"Android에서는 이 페이지를 Chrome에서 열고 ⋮ 메뉴에서 '홈 화면에 추가'를 누른 뒤 '바로가기 만들기'가 아닌 '설치'를 선택하세요.",
- "Tap Share":"공유를 누르세요","The square with the arrow, at the bottom of Safari":"Safari 아래쪽, 화살표가 있는 네모예요","Tap the arrow to see more":"화살표를 눌러 더 보기","It opens all the options. You can also scroll down":"모든 옵션이 열려요. 아래로 스크롤해도 돼요","Tap Add to Home Screen":"홈 화면에 추가를 누르세요","Keep scrolling down if you don't see it yet":"아직 안 보이면 아래로 더 스크롤하세요","Tap Add":"추가를 누르세요","Top right corner. That's it!":"오른쪽 위예요. 끝!","Tap the ⋮ menu":"⋮ 메뉴를 누르세요","Top right corner of Chrome":"Chrome 오른쪽 위예요","Tap Install app":"앱 설치를 누르세요","Or Add to Home screen, if that's what you see":"또는 홈 화면에 추가가 보이면 그걸 누르세요","Tap Install":"설치를 누르세요","Choose Install, not Create shortcut":"바로가기 만들기가 아닌 설치를 고르세요"
+ "Coming from Instagram or Messenger?":"Instagram이나 Messenger에서 오셨나요?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"위쪽 ⋯를 누른 뒤 외부 브라우저에서 열기를 누르세요. 이미 Safari라면 건너뛰세요.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"위쪽 ⋮를 누른 뒤 외부 브라우저에서 열기를 누르세요. 이미 Chrome라면 건너뛰세요.","Tap Share":"공유를 누르세요","The square with the arrow, at the bottom of Safari":"Safari 아래쪽, 화살표가 있는 네모예요","Tap the arrow to see more":"화살표를 눌러 더 보기","It opens all the options. You can also scroll down":"모든 옵션이 열려요. 아래로 스크롤해도 돼요","Tap Add to Home Screen":"홈 화면에 추가를 누르세요","Keep scrolling down if you don't see it yet":"아직 안 보이면 아래로 더 스크롤하세요","Tap Add":"추가를 누르세요","Top right corner. That's it!":"오른쪽 위예요. 끝!","Tap the ⋮ menu":"⋮ 메뉴를 누르세요","Top right corner of Chrome":"Chrome 오른쪽 위예요","Tap Install app":"앱 설치를 누르세요","Or Add to Home screen, if that's what you see":"또는 홈 화면에 추가가 보이면 그걸 누르세요","Tap Install":"설치를 누르세요","Choose Install, not Create shortcut":"바로가기 만들기가 아닌 설치를 고르세요"
 },
 zh:{
  "Made with ❤️ for all musicians":"用 ❤️ 为所有音乐人制作",
@@ -20079,6 +20582,8 @@ zh:{
  "Tap again to reset":"再点一次恢复","Back to defaults ✓":"已恢复 ✓",
  "Done":"完成","Select All":"全部","None":"无",
  "Choose which one you want to practice.":"选择你想练习的。",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"属和弦张力音：标记一个或多个，每次练习会从中抽取一个。答案仍是和弦进行。",
+ "Dominant tensions":"属和弦张力音",
  "Pick at least 2 to practice":"至少选2个来练习",
  "LANGUAGE":"语言","Choose the language of the app.":"选择应用的语言。",
  "AUTO-CONTINUE":"自动继续","Auto next":"自动下一题",
@@ -20095,7 +20600,7 @@ zh:{
  "Start playing":"开始练习",
  "On iPhone: tap Share, then Add to Home Screen.":"在 iPhone 上：点分享，然后添加到主屏幕。",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"在 Android 上：在 Chrome 中打开此页面，点 ⋮ 菜单，再点“添加到主屏幕”，然后选择“安装”，不要选“创建快捷方式”。",
- "Tap Share":"点分享","The square with the arrow, at the bottom of Safari":"Safari 底部带箭头的方框","Tap the arrow to see more":"点箭头查看更多","It opens all the options. You can also scroll down":"会打开全部选项，也可以向下滑动","Tap Add to Home Screen":"点添加到主屏幕","Keep scrolling down if you don't see it yet":"还没看到就继续向下滑动","Tap Add":"点添加","Top right corner. That's it!":"在右上角。就这么简单！","Tap the ⋮ menu":"点 ⋮ 菜单","Top right corner of Chrome":"在 Chrome 的右上角","Tap Install app":"点安装应用","Or Add to Home screen, if that's what you see":"或者看到添加到主屏幕就点它","Tap Install":"点安装","Choose Install, not Create shortcut":"选择安装，不要选创建快捷方式"
+ "Coming from Instagram or Messenger?":"你是从 Instagram 或 Messenger 来的吗？","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"点顶部的 ⋯，再点在外部浏览器中打开。如果已经在 Safari 里，就跳过这一步。","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"点顶部的 ⋮，再点在外部浏览器中打开。如果已经在 Chrome 里，就跳过这一步。","Tap Share":"点分享","The square with the arrow, at the bottom of Safari":"Safari 底部带箭头的方框","Tap the arrow to see more":"点箭头查看更多","It opens all the options. You can also scroll down":"会打开全部选项，也可以向下滑动","Tap Add to Home Screen":"点添加到主屏幕","Keep scrolling down if you don't see it yet":"还没看到就继续向下滑动","Tap Add":"点添加","Top right corner. That's it!":"在右上角。就这么简单！","Tap the ⋮ menu":"点 ⋮ 菜单","Top right corner of Chrome":"在 Chrome 的右上角","Tap Install app":"点安装应用","Or Add to Home screen, if that's what you see":"或者看到添加到主屏幕就点它","Tap Install":"点安装","Choose Install, not Create shortcut":"选择安装，不要选创建快捷方式"
 },
 tr:{
  "Made with ❤️ for all musicians":"Tüm müzisyenler için ❤️ ile yapıldı",
@@ -20133,6 +20638,8 @@ tr:{
  "Tap again to reset":"Sıfırlamak için tekrar dokun","Back to defaults ✓":"Sıfırlandı ✓",
  "Done":"Bitti","Select All":"Hepsi","None":"Hiçbiri",
  "Choose which one you want to practice.":"Hangilerini çalışmak istediğini seç.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Dominant tansiyonları: bir veya daha fazlasını işaretleyin, her egzersiz birini çeker. Cevap yine progresyon olur.",
+ "Dominant tensions":"Dominant tansiyonları",
  "Pick at least 2 to practice":"Çalışmak için en az 2 seç",
  "LANGUAGE":"DİL","Choose the language of the app.":"Uygulamanın dilini seç.",
  "AUTO-CONTINUE":"OTOMATİK DEVAM","Auto next":"Otomatik sonraki",
@@ -20149,17 +20656,19 @@ tr:{
  "Start playing":"Oynamaya başla",
  "On iPhone: tap Share, then Add to Home Screen.":"iPhone'da: Paylaş'a, sonra Ana Ekrana Ekle'ye dokun.",
  "On Android: open this page in Chrome, tap the ⋮ menu, then Add to Home screen, and choose Install — not Create shortcut.":"Android'de: bu sayfayı Chrome'da aç, ⋮ menüsüne dokun, sonra Ana ekrana ekle'ye dokun ve Kısayol oluştur'u değil, Yükle'yi seç.",
- "Tap Share":"Paylaş'a dokun","The square with the arrow, at the bottom of Safari":"Safari'nin altındaki, oklu kare","Tap the arrow to see more":"Daha fazlası için oka dokun","It opens all the options. You can also scroll down":"Tüm seçenekleri açar. Aşağı da kaydırabilirsin","Tap Add to Home Screen":"Ana Ekrana Ekle'ye dokun","Keep scrolling down if you don't see it yet":"Hâlâ görmüyorsan aşağı kaydırmaya devam et","Tap Add":"Ekle'ye dokun","Top right corner. That's it!":"Sağ üst köşe. Hepsi bu!","Tap the ⋮ menu":"⋮ menüsüne dokun","Top right corner of Chrome":"Chrome'un sağ üst köşesi","Tap Install app":"Uygulamayı yükle'ye dokun","Or Add to Home screen, if that's what you see":"Ya da Ana ekrana ekle görüyorsan ona dokun","Tap Install":"Yükle'ye dokun","Choose Install, not Create shortcut":"Kısayol oluştur'u değil, Yükle'yi seç"
+ "Coming from Instagram or Messenger?":"Instagram veya Messenger'dan mı geldin?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Üstteki ⋯ simgesine, sonra Harici tarayıcıda aç'a dokun. Zaten Safari'deysen bunu atla.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Üstteki ⋮ simgesine, sonra Harici tarayıcıda aç'a dokun. Zaten Chrome'deysen bunu atla.","Tap Share":"Paylaş'a dokun","The square with the arrow, at the bottom of Safari":"Safari'nin altındaki, oklu kare","Tap the arrow to see more":"Daha fazlası için oka dokun","It opens all the options. You can also scroll down":"Tüm seçenekleri açar. Aşağı da kaydırabilirsin","Tap Add to Home Screen":"Ana Ekrana Ekle'ye dokun","Keep scrolling down if you don't see it yet":"Hâlâ görmüyorsan aşağı kaydırmaya devam et","Tap Add":"Ekle'ye dokun","Top right corner. That's it!":"Sağ üst köşe. Hepsi bu!","Tap the ⋮ menu":"⋮ menüsüne dokun","Top right corner of Chrome":"Chrome'un sağ üst köşesi","Tap Install app":"Uygulamayı yükle'ye dokun","Or Add to Home screen, if that's what you see":"Ya da Ana ekrana ekle görüyorsan ona dokun","Tap Install":"Yükle'ye dokun","Choose Install, not Create shortcut":"Kısayol oluştur'u değil, Yükle'yi seç"
 },
 pl:{
  "ANSWER NAMES":"NAZWY ODPOWIEDZI","AUTO NEXT":"NASTĘPNE SAMO","AUTO-CONTINUE":"AUTOMATYCZNIE DALEJ",
- "Tap Share":"Dotknij Udostępnij","The square with the arrow, at the bottom of Safari":"Kwadrat ze strzałką, na dole Safari","Tap the arrow to see more":"Dotknij strzałki, aby zobaczyć więcej","It opens all the options. You can also scroll down":"Otwiera wszystkie opcje. Możesz też przewinąć w dół","Tap Add to Home Screen":"Dotknij Dodaj do ekranu głównego","Keep scrolling down if you don't see it yet":"Przewijaj dalej, jeśli jeszcze nie widać","Tap Add":"Dotknij Dodaj","Top right corner. That's it!":"Prawy górny róg. To wszystko!","Tap the ⋮ menu":"Dotknij menu ⋮","Top right corner of Chrome":"Prawy górny róg Chrome","Tap Install app":"Dotknij Zainstaluj aplikację","Or Add to Home screen, if that's what you see":"Albo Dodaj do ekranu głównego, jeśli to widzisz","Tap Install":"Dotknij Zainstaluj","Choose Install, not Create shortcut":"Wybierz Zainstaluj, nie Utwórz skrót","Answer in":"Odpowiedz za","Ascending":"W górę",
+ "Coming from Instagram or Messenger?":"Jesteś tu z Instagrama lub Messengera?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Dotknij ⋯ u góry, potem Otwórz w zewnętrznej przeglądarce. Pomiń to, jeśli jesteś już w Safari.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Dotknij ⋮ u góry, potem Otwórz w zewnętrznej przeglądarce. Pomiń to, jeśli jesteś już w Chrome.","Tap Share":"Dotknij Udostępnij","The square with the arrow, at the bottom of Safari":"Kwadrat ze strzałką, na dole Safari","Tap the arrow to see more":"Dotknij strzałki, aby zobaczyć więcej","It opens all the options. You can also scroll down":"Otwiera wszystkie opcje. Możesz też przewinąć w dół","Tap Add to Home Screen":"Dotknij Dodaj do ekranu głównego","Keep scrolling down if you don't see it yet":"Przewijaj dalej, jeśli jeszcze nie widać","Tap Add":"Dotknij Dodaj","Top right corner. That's it!":"Prawy górny róg. To wszystko!","Tap the ⋮ menu":"Dotknij menu ⋮","Top right corner of Chrome":"Prawy górny róg Chrome","Tap Install app":"Dotknij Zainstaluj aplikację","Or Add to Home screen, if that's what you see":"Albo Dodaj do ekranu głównego, jeśli to widzisz","Tap Install":"Dotknij Zainstaluj","Choose Install, not Create shortcut":"Wybierz Zainstaluj, nie Utwórz skrót","Answer in":"Odpowiedz za","Ascending":"W górę",
  "Auto next":"Następne samo","Avior's practice folder for your daily routine.":"Folder ćwiczeń Aviora do codziennej rutyny.","Back":"Wstecz",
  "Back to defaults ✓":"Przywrócono ✓","Bass":"Bas","Both":"Obie",
  "CATEGORY":"KATEGORIA","CHOOSE THE CHORD":"WYBIERZ AKORD","CHOOSE THE INTERVAL":"WYBIERZ INTERWAŁ",
  "CHOOSE THE PROGRESSION":"WYBIERZ PROGRESJĘ","CHOOSE THE SCALE":"WYBIERZ GAMĘ","CLICK SOUND":"DŹWIĘK KLIKU",
  "CORRECT":"POPRAWNE","Choose the instrument you hear in every exercise. Tap one to hear it.":"Wybierz instrument, który słyszysz w każdym ćwiczeniu. Dotknij, aby go usłyszeć.","Choose the language of the app.":"Wybierz język aplikacji.",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"Wybierz sekundy dla każdego z czterech przycisków, od 1 do 30.","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"Wybierz sekundy dla każdego z czterech przycisków timera, od 2 do 30.","Choose which one you want to practice.":"Wybierz, które chcesz ćwiczyć.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Napięcia dominanty: zaznacz jedno lub więcej, a każde ćwiczenie wylosuje jedno z nich. Odpowiedzią pozostaje progresja.",
+ "Dominant tensions":"Napięcia dominanty",
  "Chords":"Akordy","Chords & Intervals":"Akordy i interwały","Click":"Klik",
  "Correct! 🎉 Streak":"Dobrze! 🎉 Seria","DAILY GOAL":"CEL DZIENNY","DAILY ROUTINE":"CODZIENNA RUTYNA",
  "DIRECTION":"KIERUNEK","Daily Routine folder":"Folder Daily Routine","Descending":"W dół",
@@ -20192,13 +20701,15 @@ pl:{
 },
 uk:{
  "ANSWER NAMES":"НАЗВИ ВІДПОВІДЕЙ","AUTO NEXT":"НАСТУПНЕ САМЕ","AUTO-CONTINUE":"АВТОМАТИЧНО ДАЛІ",
- "Tap Share":"Торкніться Поділитися","The square with the arrow, at the bottom of Safari":"Квадрат зі стрілкою, внизу Safari","Tap the arrow to see more":"Торкніться стрілки, щоб побачити більше","It opens all the options. You can also scroll down":"Відкриє всі варіанти. Можна також прокрутити вниз","Tap Add to Home Screen":"Торкніться На головний екран","Keep scrolling down if you don't see it yet":"Прокрутіть ще, якщо поки не видно","Tap Add":"Торкніться Додати","Top right corner. That's it!":"У правому верхньому куті. Готово!","Tap the ⋮ menu":"Торкніться меню ⋮","Top right corner of Chrome":"У правому верхньому куті Chrome","Tap Install app":"Торкніться Встановити застосунок","Or Add to Home screen, if that's what you see":"Або На головний екран, якщо бачите це","Tap Install":"Торкніться Встановити","Choose Install, not Create shortcut":"Виберіть Встановити, а не Створити ярлик","Answer in":"Відповісти за","Ascending":"Вгору",
+ "Coming from Instagram or Messenger?":"Ви прийшли з Instagram або Messenger?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Торкніться ⋯ вгорі, потім Відкрити у зовнішньому браузері. Пропустіть це, якщо ви вже в Safari.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Торкніться ⋮ вгорі, потім Відкрити у зовнішньому браузері. Пропустіть це, якщо ви вже в Chrome.","Tap Share":"Торкніться Поділитися","The square with the arrow, at the bottom of Safari":"Квадрат зі стрілкою, внизу Safari","Tap the arrow to see more":"Торкніться стрілки, щоб побачити більше","It opens all the options. You can also scroll down":"Відкриє всі варіанти. Можна також прокрутити вниз","Tap Add to Home Screen":"Торкніться На головний екран","Keep scrolling down if you don't see it yet":"Прокрутіть ще, якщо поки не видно","Tap Add":"Торкніться Додати","Top right corner. That's it!":"У правому верхньому куті. Готово!","Tap the ⋮ menu":"Торкніться меню ⋮","Top right corner of Chrome":"У правому верхньому куті Chrome","Tap Install app":"Торкніться Встановити застосунок","Or Add to Home screen, if that's what you see":"Або На головний екран, якщо бачите це","Tap Install":"Торкніться Встановити","Choose Install, not Create shortcut":"Виберіть Встановити, а не Створити ярлик","Answer in":"Відповісти за","Ascending":"Вгору",
  "Auto next":"Наступне саме","Avior's practice folder for your daily routine.":"Папка вправ Авіора для вашої щоденної рутини.","Back":"Назад",
  "Back to defaults ✓":"Скинуто ✓","Bass":"Бас","Both":"Обидва",
  "CATEGORY":"КАТЕГОРІЯ","CHOOSE THE CHORD":"ОБЕРІТЬ АКОРД","CHOOSE THE INTERVAL":"ОБЕРІТЬ ІНТЕРВАЛ",
  "CHOOSE THE PROGRESSION":"ОБЕРІТЬ ПРОГРЕСІЮ","CHOOSE THE SCALE":"ОБЕРІТЬ ГАМУ","CLICK SOUND":"ЗВУК КЛІКУ",
  "CORRECT":"ПРАВИЛЬНО","Choose the instrument you hear in every exercise. Tap one to hear it.":"Оберіть інструмент, який чуєте в кожній вправі. Торкніться, щоб почути.","Choose the language of the app.":"Оберіть мову застосунку.",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"Оберіть секунди для кожної з чотирьох кнопок, від 1 до 30.","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"Оберіть секунди для кожної з чотирьох кнопок таймера, від 2 до 30.","Choose which one you want to practice.":"Оберіть, які хочете тренувати.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Теншени домінанти: позначте один або кілька, і кожна вправа вибере один із них. Відповіддю лишається прогресія.",
+ "Dominant tensions":"Теншени домінанти",
  "Chords":"Акорди","Chords & Intervals":"Акорди та інтервали","Click":"Клік",
  "Correct! 🎉 Streak":"Правильно! 🎉 Серія","DAILY GOAL":"ЩОДЕННА ЦІЛЬ","DAILY ROUTINE":"ЩОДЕННА РУТИНА",
  "DIRECTION":"НАПРЯМ","Daily Routine folder":"Папка Daily Routine","Descending":"Вниз",
@@ -20231,13 +20742,15 @@ uk:{
 },
 el:{
  "ANSWER NAMES":"ΟΝΟΜΑΤΑ ΑΠΑΝΤΗΣΕΩΝ","AUTO NEXT":"ΕΠΟΜΕΝΟ ΜΟΝΟ ΤΟΥ","AUTO-CONTINUE":"ΑΥΤΟΜΑΤΗ ΣΥΝΕΧΕΙΑ",
- "Tap Share":"Πάτα Κοινοποίηση","The square with the arrow, at the bottom of Safari":"Το τετράγωνο με το βέλος, κάτω στο Safari","Tap the arrow to see more":"Πάτα το βέλος για περισσότερα","It opens all the options. You can also scroll down":"Ανοίγει όλες τις επιλογές. Μπορείς και να κυλήσεις κάτω","Tap Add to Home Screen":"Πάτα Προσθήκη στην οθόνη αφετηρίας","Keep scrolling down if you don't see it yet":"Συνέχισε να κυλάς κάτω αν δεν το βλέπεις ακόμα","Tap Add":"Πάτα Προσθήκη","Top right corner. That's it!":"Πάνω δεξιά. Αυτό ήταν!","Tap the ⋮ menu":"Πάτα το μενού ⋮","Top right corner of Chrome":"Πάνω δεξιά στο Chrome","Tap Install app":"Πάτα Εγκατάσταση εφαρμογής","Or Add to Home screen, if that's what you see":"Ή Προσθήκη στην αρχική οθόνη, αν αυτό βλέπεις","Tap Install":"Πάτα Εγκατάσταση","Choose Install, not Create shortcut":"Διάλεξε Εγκατάσταση, όχι Δημιουργία συντόμευσης","Answer in":"Απάντησε σε","Ascending":"Ανοδικά",
+ "Coming from Instagram or Messenger?":"Ήρθες από το Instagram ή το Messenger;","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Πάτα ⋯ επάνω και μετά Άνοιγμα σε εξωτερικό πρόγραμμα περιήγησης. Παράλειψέ το αν είσαι ήδη στο Safari.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Πάτα ⋮ επάνω και μετά Άνοιγμα σε εξωτερικό πρόγραμμα περιήγησης. Παράλειψέ το αν είσαι ήδη στο Chrome.","Tap Share":"Πάτα Κοινοποίηση","The square with the arrow, at the bottom of Safari":"Το τετράγωνο με το βέλος, κάτω στο Safari","Tap the arrow to see more":"Πάτα το βέλος για περισσότερα","It opens all the options. You can also scroll down":"Ανοίγει όλες τις επιλογές. Μπορείς και να κυλήσεις κάτω","Tap Add to Home Screen":"Πάτα Προσθήκη στην οθόνη αφετηρίας","Keep scrolling down if you don't see it yet":"Συνέχισε να κυλάς κάτω αν δεν το βλέπεις ακόμα","Tap Add":"Πάτα Προσθήκη","Top right corner. That's it!":"Πάνω δεξιά. Αυτό ήταν!","Tap the ⋮ menu":"Πάτα το μενού ⋮","Top right corner of Chrome":"Πάνω δεξιά στο Chrome","Tap Install app":"Πάτα Εγκατάσταση εφαρμογής","Or Add to Home screen, if that's what you see":"Ή Προσθήκη στην αρχική οθόνη, αν αυτό βλέπεις","Tap Install":"Πάτα Εγκατάσταση","Choose Install, not Create shortcut":"Διάλεξε Εγκατάσταση, όχι Δημιουργία συντόμευσης","Answer in":"Απάντησε σε","Ascending":"Ανοδικά",
  "Auto next":"Επόμενο μόνο του","Avior's practice folder for your daily routine.":"Ο φάκελος εξάσκησης του Avior για την καθημερινή σου ρουτίνα.","Back":"Πίσω",
  "Back to defaults ✓":"Έγινε επαναφορά ✓","Bass":"Μπάσο","Both":"Και τα δύο",
  "CATEGORY":"ΚΑΤΗΓΟΡΙΑ","CHOOSE THE CHORD":"ΔΙΑΛΕΞΕ ΤΗ ΣΥΓΧΟΡΔΙΑ","CHOOSE THE INTERVAL":"ΔΙΑΛΕΞΕ ΤΟ ΔΙΑΣΤΗΜΑ",
  "CHOOSE THE PROGRESSION":"ΔΙΑΛΕΞΕ ΤΗΝ ΑΚΟΛΟΥΘΙΑ","CHOOSE THE SCALE":"ΔΙΑΛΕΞΕ ΤΗΝ ΚΛΙΜΑΚΑ","CLICK SOUND":"ΗΧΟΣ ΚΛΙΚ",
  "CORRECT":"ΣΩΣΤΕΣ","Choose the instrument you hear in every exercise. Tap one to hear it.":"Διάλεξε το όργανο που ακούς σε κάθε άσκηση. Πάτα το για να το ακούσεις.","Choose the language of the app.":"Διάλεξε τη γλώσσα της εφαρμογής.",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"Διάλεξε τα δευτερόλεπτα για καθένα από τα τέσσερα κουμπιά, από 1 έως 30.","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"Διάλεξε τα δευτερόλεπτα για καθένα από τα τέσσερα κουμπιά, από 2 έως 30.","Choose which one you want to practice.":"Διάλεξε ποια θέλεις να εξασκήσεις.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Τάσεις της δεσπόζουσας: σημειώστε μία ή περισσότερες και κάθε άσκηση θα επιλέξει μία. Η απάντηση παραμένει η ακολουθία.",
+ "Dominant tensions":"Τάσεις της δεσπόζουσας",
  "Chords":"Συγχορδίες","Chords & Intervals":"Συγχορδίες & διαστήματα","Click":"Κλικ",
  "Correct! 🎉 Streak":"Σωστό! 🎉 Σερί","DAILY GOAL":"ΗΜΕΡΗΣΙΟΣ ΣΤΟΧΟΣ","DAILY ROUTINE":"ΚΑΘΗΜΕΡΙΝΗ ΡΟΥΤΙΝΑ",
  "DIRECTION":"ΚΑΤΕΥΘΥΝΣΗ","Daily Routine folder":"Φάκελος Daily Routine","Descending":"Καθοδικά",
@@ -20270,13 +20783,15 @@ el:{
 },
 hi:{
  "ANSWER NAMES":"जवाबों के नाम","AUTO NEXT":"अगला अपने आप","AUTO-CONTINUE":"अपने आप आगे",
- "Tap Share":"शेयर पर टैप करें","The square with the arrow, at the bottom of Safari":"Safari के नीचे, तीर वाला चौकोर","Tap the arrow to see more":"ज़्यादा देखने के लिए तीर पर टैप करें","It opens all the options. You can also scroll down":"इससे सभी विकल्प खुलते हैं। नीचे स्क्रॉल भी कर सकते हैं","Tap Add to Home Screen":"होम स्क्रीन पर जोड़ें पर टैप करें","Keep scrolling down if you don't see it yet":"अभी न दिखे तो नीचे स्क्रॉल करते रहें","Tap Add":"जोड़ें पर टैप करें","Top right corner. That's it!":"ऊपर दाईं ओर। बस इतना ही!","Tap the ⋮ menu":"⋮ मेनू पर टैप करें","Top right corner of Chrome":"Chrome के ऊपर दाईं ओर","Tap Install app":"ऐप इंस्टॉल करें पर टैप करें","Or Add to Home screen, if that's what you see":"या होम स्क्रीन पर जोड़ें दिखे तो वह","Tap Install":"इंस्टॉल पर टैप करें","Choose Install, not Create shortcut":"शॉर्टकट बनाएँ नहीं, इंस्टॉल चुनें","Answer in":"जवाब दें","Ascending":"ऊपर",
+ "Coming from Instagram or Messenger?":"Instagram या Messenger से आए हैं?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"ऊपर ⋯ पर टैप करें, फिर बाहरी ब्राउज़र में खोलें पर टैप करें। अगर आप पहले से Safari में हैं तो यह छोड़ दें।","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"ऊपर ⋮ पर टैप करें, फिर बाहरी ब्राउज़र में खोलें पर टैप करें। अगर आप पहले से Chrome में हैं तो यह छोड़ दें।","Tap Share":"शेयर पर टैप करें","The square with the arrow, at the bottom of Safari":"Safari के नीचे, तीर वाला चौकोर","Tap the arrow to see more":"ज़्यादा देखने के लिए तीर पर टैप करें","It opens all the options. You can also scroll down":"इससे सभी विकल्प खुलते हैं। नीचे स्क्रॉल भी कर सकते हैं","Tap Add to Home Screen":"होम स्क्रीन पर जोड़ें पर टैप करें","Keep scrolling down if you don't see it yet":"अभी न दिखे तो नीचे स्क्रॉल करते रहें","Tap Add":"जोड़ें पर टैप करें","Top right corner. That's it!":"ऊपर दाईं ओर। बस इतना ही!","Tap the ⋮ menu":"⋮ मेनू पर टैप करें","Top right corner of Chrome":"Chrome के ऊपर दाईं ओर","Tap Install app":"ऐप इंस्टॉल करें पर टैप करें","Or Add to Home screen, if that's what you see":"या होम स्क्रीन पर जोड़ें दिखे तो वह","Tap Install":"इंस्टॉल पर टैप करें","Choose Install, not Create shortcut":"शॉर्टकट बनाएँ नहीं, इंस्टॉल चुनें","Answer in":"जवाब दें","Ascending":"ऊपर",
  "Auto next":"अगला अपने आप","Avior's practice folder for your daily routine.":"आपके रोज़ के रूटीन के लिए Avior का अभ्यास फ़ोल्डर।","Back":"पीछे",
  "Back to defaults ✓":"डिफ़ॉल्ट हो गया ✓","Bass":"बास","Both":"दोनों",
  "CATEGORY":"श्रेणी","CHOOSE THE CHORD":"कॉर्ड चुनें","CHOOSE THE INTERVAL":"अंतराल चुनें",
  "CHOOSE THE PROGRESSION":"प्रोग्रेशन चुनें","CHOOSE THE SCALE":"स्केल चुनें","CLICK SOUND":"क्लिक की आवाज़",
  "CORRECT":"सही","Choose the instrument you hear in every exercise. Tap one to hear it.":"वह वाद्य चुनें जो हर अभ्यास में सुनाई दे। सुनने के लिए दबाएँ।","Choose the language of the app.":"ऐप की भाषा चुनें।",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"चारों बटनों के सेकंड चुनें, 1 से 30 तक।","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"चारों टाइमर बटनों के सेकंड चुनें, 2 से 30 तक।","Choose which one you want to practice.":"चुनें किनका अभ्यास करना है।",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"डॉमिनेंट टेंशन: एक या अधिक चुनें, और हर अभ्यास उनमें से एक चुनेगा। उत्तर प्रोग्रेशन ही रहेगा।",
+ "Dominant tensions":"डॉमिनेंट टेंशन",
  "Chords":"कॉर्ड","Chords & Intervals":"कॉर्ड और अंतराल","Click":"क्लिक",
  "Correct! 🎉 Streak":"सही! 🎉 लगातार","DAILY GOAL":"रोज़ का लक्ष्य","DAILY ROUTINE":"रोज़ का रूटीन",
  "DIRECTION":"दिशा","Daily Routine folder":"Daily Routine फ़ोल्डर","Descending":"नीचे",
@@ -20309,13 +20824,15 @@ hi:{
 },
 id:{
  "ANSWER NAMES":"NAMA JAWABAN","AUTO NEXT":"BERIKUTNYA OTOMATIS","AUTO-CONTINUE":"LANJUT OTOMATIS",
- "Tap Share":"Ketuk Bagikan","The square with the arrow, at the bottom of Safari":"Kotak dengan panah, di bawah Safari","Tap the arrow to see more":"Ketuk panah untuk melihat lainnya","It opens all the options. You can also scroll down":"Membuka semua opsi. Kamu juga bisa gulir ke bawah","Tap Add to Home Screen":"Ketuk Tambah ke Layar Utama","Keep scrolling down if you don't see it yet":"Terus gulir ke bawah jika belum terlihat","Tap Add":"Ketuk Tambah","Top right corner. That's it!":"Di pojok kanan atas. Selesai!","Tap the ⋮ menu":"Ketuk menu ⋮","Top right corner of Chrome":"Di pojok kanan atas Chrome","Tap Install app":"Ketuk Instal aplikasi","Or Add to Home screen, if that's what you see":"Atau Tambahkan ke layar utama, jika itu yang terlihat","Tap Install":"Ketuk Instal","Choose Install, not Create shortcut":"Pilih Instal, bukan Buat pintasan","Answer in":"Jawab dalam","Ascending":"Naik",
+ "Coming from Instagram or Messenger?":"Datang dari Instagram atau Messenger?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Ketuk ⋯ di atas, lalu Buka di browser eksternal. Lewati ini jika kamu sudah di Safari.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Ketuk ⋮ di atas, lalu Buka di browser eksternal. Lewati ini jika kamu sudah di Chrome.","Tap Share":"Ketuk Bagikan","The square with the arrow, at the bottom of Safari":"Kotak dengan panah, di bawah Safari","Tap the arrow to see more":"Ketuk panah untuk melihat lainnya","It opens all the options. You can also scroll down":"Membuka semua opsi. Kamu juga bisa gulir ke bawah","Tap Add to Home Screen":"Ketuk Tambah ke Layar Utama","Keep scrolling down if you don't see it yet":"Terus gulir ke bawah jika belum terlihat","Tap Add":"Ketuk Tambah","Top right corner. That's it!":"Di pojok kanan atas. Selesai!","Tap the ⋮ menu":"Ketuk menu ⋮","Top right corner of Chrome":"Di pojok kanan atas Chrome","Tap Install app":"Ketuk Instal aplikasi","Or Add to Home screen, if that's what you see":"Atau Tambahkan ke layar utama, jika itu yang terlihat","Tap Install":"Ketuk Instal","Choose Install, not Create shortcut":"Pilih Instal, bukan Buat pintasan","Answer in":"Jawab dalam","Ascending":"Naik",
  "Auto next":"Berikutnya otomatis","Avior's practice folder for your daily routine.":"Folder latihan Avior untuk rutinitas harianmu.","Back":"Kembali",
  "Back to defaults ✓":"Sudah diatur ulang ✓","Bass":"Bas","Both":"Keduanya",
  "CATEGORY":"KATEGORI","CHOOSE THE CHORD":"PILIH AKORNYA","CHOOSE THE INTERVAL":"PILIH INTERVALNYA",
  "CHOOSE THE PROGRESSION":"PILIH PROGRESINYA","CHOOSE THE SCALE":"PILIH TANGGA NADANYA","CLICK SOUND":"SUARA KLIK",
  "CORRECT":"BENAR","Choose the instrument you hear in every exercise. Tap one to hear it.":"Pilih instrumen yang kamu dengar di setiap latihan. Ketuk untuk mendengarnya.","Choose the language of the app.":"Pilih bahasa aplikasi.",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"Pilih detik untuk masing-masing dari empat tombol, dari 1 sampai 30.","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"Pilih detik untuk masing-masing dari empat tombol timer, dari 2 sampai 30.","Choose which one you want to practice.":"Pilih yang ingin kamu latih.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tension dominan: tandai satu atau lebih, dan setiap latihan akan mengambil salah satunya. Jawabannya tetap progresi.",
+ "Dominant tensions":"Tension dominan",
  "Chords":"Akor","Chords & Intervals":"Akor & Interval","Click":"Klik",
  "Correct! 🎉 Streak":"Benar! 🎉 Rentetan","DAILY GOAL":"TARGET HARIAN","DAILY ROUTINE":"RUTINITAS HARIAN",
  "DIRECTION":"ARAH","Daily Routine folder":"Folder Daily Routine","Descending":"Turun",
@@ -20348,13 +20865,15 @@ id:{
 },
 vi:{
  "ANSWER NAMES":"TÊN ĐÁP ÁN","AUTO NEXT":"CÂU TIẾP TỰ ĐỘNG","AUTO-CONTINUE":"TỰ ĐỘNG TIẾP",
- "Tap Share":"Chạm Chia sẻ","The square with the arrow, at the bottom of Safari":"Hình vuông có mũi tên, ở dưới Safari","Tap the arrow to see more":"Chạm mũi tên để xem thêm","It opens all the options. You can also scroll down":"Mở mọi lựa chọn. Bạn cũng có thể cuộn xuống","Tap Add to Home Screen":"Chạm Thêm vào Màn hình chính","Keep scrolling down if you don't see it yet":"Cuộn xuống tiếp nếu chưa thấy","Tap Add":"Chạm Thêm","Top right corner. That's it!":"Ở góc trên bên phải. Xong!","Tap the ⋮ menu":"Chạm menu ⋮","Top right corner of Chrome":"Ở góc trên bên phải của Chrome","Tap Install app":"Chạm Cài đặt ứng dụng","Or Add to Home screen, if that's what you see":"Hoặc Thêm vào màn hình chính, nếu bạn thấy vậy","Tap Install":"Chạm Cài đặt","Choose Install, not Create shortcut":"Chọn Cài đặt, không phải Tạo lối tắt","Answer in":"Trả lời trong","Ascending":"Đi lên",
+ "Coming from Instagram or Messenger?":"Bạn đến từ Instagram hay Messenger?","Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari.":"Chạm ⋯ ở trên, rồi Mở trong trình duyệt bên ngoài. Bỏ qua nếu bạn đã ở trong Safari.","Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome.":"Chạm ⋮ ở trên, rồi Mở trong trình duyệt bên ngoài. Bỏ qua nếu bạn đã ở trong Chrome.","Tap Share":"Chạm Chia sẻ","The square with the arrow, at the bottom of Safari":"Hình vuông có mũi tên, ở dưới Safari","Tap the arrow to see more":"Chạm mũi tên để xem thêm","It opens all the options. You can also scroll down":"Mở mọi lựa chọn. Bạn cũng có thể cuộn xuống","Tap Add to Home Screen":"Chạm Thêm vào Màn hình chính","Keep scrolling down if you don't see it yet":"Cuộn xuống tiếp nếu chưa thấy","Tap Add":"Chạm Thêm","Top right corner. That's it!":"Ở góc trên bên phải. Xong!","Tap the ⋮ menu":"Chạm menu ⋮","Top right corner of Chrome":"Ở góc trên bên phải của Chrome","Tap Install app":"Chạm Cài đặt ứng dụng","Or Add to Home screen, if that's what you see":"Hoặc Thêm vào màn hình chính, nếu bạn thấy vậy","Tap Install":"Chạm Cài đặt","Choose Install, not Create shortcut":"Chọn Cài đặt, không phải Tạo lối tắt","Answer in":"Trả lời trong","Ascending":"Đi lên",
  "Auto next":"Câu tiếp tự động","Avior's practice folder for your daily routine.":"Thư mục luyện tập của Avior cho thói quen hằng ngày của bạn.","Back":"Quay lại",
  "Back to defaults ✓":"Đã đặt lại ✓","Bass":"Bass","Both":"Cả hai",
  "CATEGORY":"THỂ LOẠI","CHOOSE THE CHORD":"CHỌN HỢP ÂM","CHOOSE THE INTERVAL":"CHỌN QUÃNG",
  "CHOOSE THE PROGRESSION":"CHỌN VÒNG HỢP ÂM","CHOOSE THE SCALE":"CHỌN ÂM GIAI","CLICK SOUND":"TIẾNG CLICK",
  "CORRECT":"ĐÚNG","Choose the instrument you hear in every exercise. Tap one to hear it.":"Chọn nhạc cụ bạn nghe trong mọi bài tập. Chạm để nghe thử.","Choose the language of the app.":"Chọn ngôn ngữ của ứng dụng.",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"Chọn số giây cho mỗi nút trong bốn nút, từ 1 đến 30.","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"Chọn số giây cho mỗi nút trong bốn nút hẹn giờ, từ 2 đến 30.","Choose which one you want to practice.":"Chọn những cái bạn muốn luyện.",
+ "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tension của hợp âm át: đánh dấu một hoặc nhiều, mỗi bài tập sẽ rút một tension. Đáp án vẫn là vòng hợp âm.",
+ "Dominant tensions":"Tension của hợp âm át",
  "Chords":"Hợp âm","Chords & Intervals":"Hợp âm & quãng","Click":"Tiếng click",
  "Correct! 🎉 Streak":"Đúng! 🎉 Chuỗi","DAILY GOAL":"MỤC TIÊU NGÀY","DAILY ROUTINE":"THÓI QUEN HẰNG NGÀY",
  "DIRECTION":"HƯỚNG","Daily Routine folder":"Thư mục Daily Routine","Descending":"Đi xuống",
@@ -20535,6 +21054,12 @@ Array.prototype.forEach.call(document.querySelectorAll("#langSeg button"),functi
    steps, not one press: Share, then the arrow that opens all
    the options, then Add to Home Screen, then Add. On Android
    it is the ⋮ menu in Chrome, then Install app, then Install.
+   First on both, because Avior mostly sends the link through
+   Messenger or Instagram (2026-12-30): inside those apps the
+   page opens in their own browser, where there is no Add to
+   Home Screen, so the first picture is their ⋯ menu and its
+   Open in external browser, which lands the page in Safari
+   or Chrome; whoever is already there is told to skip it
    The guide below is that tutorial: a small picture of the
    real menu at every step, an orange pulsing ring and arrow
    on the exact button to tap, and one short line. iPhone and
@@ -20556,6 +21081,33 @@ var IG_ARROW_D=function(x,y){return '<path d="M'+x+' '+y+'v9M'+
 var IG_ARROW_L=function(x,y){return '<path d="M'+x+' '+y+'h-7M'+
  (x-3.5)+' '+(y-4)+'l-4 4 4 4" fill="none" stroke="#e86a10" '+
  'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';};
+/* the Instagram/Messenger browser: its dots menu at the top
+   (⋯ on iPhone, ⋮ on Android) ringed, and the menu open
+   under it with Open in external browser highlighted, the
+   exact two taps in Avior's screenshot */
+var IG_ART_EXTERNAL=function(android){
+ var dots=android?
+  '<circle cx="92" cy="5.8" r="1.7" fill="#b84c04"/>'+
+  '<circle cx="92" cy="9.5" r="1.7" fill="#b84c04"/>'+
+  '<circle cx="92" cy="13.2" r="1.7" fill="#b84c04"/>':
+  '<circle cx="87.5" cy="9.5" r="1.7" fill="#b84c04"/>'+
+  '<circle cx="92" cy="9.5" r="1.7" fill="#b84c04"/>'+
+  '<circle cx="96.5" cy="9.5" r="1.7" fill="#b84c04"/>';
+ return '<svg viewBox="0 0 104 58" aria-hidden="true">'+
+ '<rect x="4" y="3" width="96" height="13" rx="6.5" fill="#fffdf6" stroke="#e0c69e"/>'+
+ '<path d="M9.5 6.8l5.4 5.4M14.9 6.8l-5.4 5.4" stroke="#9a7a5c" stroke-width="1.9" stroke-linecap="round"/>'+
+ '<rect x="26" y="7.6" width="5.6" height="4.8" rx="1.2" fill="#b9a07c"/>'+
+ '<path d="M27.3 7.6V6a1.5 1.5 0 0 1 3 0v1.6" fill="none" stroke="#b9a07c" stroke-width="1.4"/>'+
+ IG_LINE(36,7.2,32)+dots+IG_RING(92,9.5,7.6)+
+ '<rect x="32" y="19" width="68" height="36" rx="7" fill="#fffdf6" stroke="#e0c69e"/>'+
+ '<circle cx="41" cy="25.5" r="3" fill="#f3e2c4" stroke="#e0c69e"/>'+IG_LINE(48,23.2,26)+
+ '<rect x="36" y="30.5" width="60" height="15" rx="4.5" fill="#fdeed3" stroke="#f0b26e"/>'+
+ '<path d="M44.5 35H41v6.5h6.5V38M47.5 34.5h-3M47.5 34.5v3M47.5 34.5l-4.6 4.6" fill="none" stroke="#b84c04" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'+
+ '<text x="51" y="37.6" font-size="6.4" font-weight="800" fill="#7a3c08" textLength="42" lengthAdjust="spacingAndGlyphs">Open in external</text>'+
+ '<text x="51" y="44.2" font-size="6.4" font-weight="800" fill="#7a3c08">browser</text>'+
+ '<rect class="igpulse" x="36" y="30.5" width="60" height="15" rx="4.5" fill="none" stroke="#e86a10" stroke-width="2.4"/>'+
+ IG_LINE(41,49.8,24)+'</svg>';
+};
 var IG_ART_IOS=[
  /* 1: Safari's bottom bar, Share ringed */
  '<svg viewBox="0 0 104 58" aria-hidden="true">'+
@@ -20634,6 +21186,8 @@ var installPlatform=IS_IOS?"ios":
 function installGuideHTML(){
  var ios=installPlatform==="ios";
  var steps=ios?[
+  [IG_ART_EXTERNAL(false),"Coming from Instagram or Messenger?",
+   "Tap ⋯ at the top, then Open in external browser. Skip this if you're already in Safari."],
   [IG_ART_IOS[0],"Tap Share",
    "The square with the arrow, at the bottom of Safari"],
   [IG_ART_IOS[1],"Tap the arrow to see more",
@@ -20642,6 +21196,8 @@ function installGuideHTML(){
    "Keep scrolling down if you don't see it yet"],
   [IG_ART_IOS[3],"Tap Add","Top right corner. That's it!"]
  ]:[
+  [IG_ART_EXTERNAL(true),"Coming from Instagram or Messenger?",
+   "Tap ⋮ at the top, then Open in external browser. Skip this if you're already in Chrome."],
   [IG_ART_ANDROID[0],"Tap the ⋮ menu",
    "Top right corner of Chrome"],
   [IG_ART_ANDROID[1],"Tap Install app",
