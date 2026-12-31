@@ -14546,7 +14546,7 @@ afterFirstPaint(function(){
    Avior's 2026-12-28 buffer-size crackle, which he hears
    only when several notes sound together and never on a
    single note however fast, is fenced behind this flag */
-function playNote(midi,when,gainScale,together,chordVoice){
+function playNote(midi,when,gainScale,together,chordVoice,gateIt){
  var inst=curInstrument(),best=null,bd=99;
  /* the equal-loudness trim follows the instrument
     (see INST_LEVEL_DB), glided over 15ms so switching
@@ -14894,7 +14894,18 @@ function playNote(midi,when,gainScale,together,chordVoice){
      Math.min(7,Math.max(0,62-midi)*0.35))/20),
     when+1.7,0.6);
  }
- src.connect(g);
+ /* a progression chord that is not the last one carries a
+    plain gate gain of exactly 1 in front of its own gain
+    (2026-12-31, see scheduleProgSustainEnd): the gate is
+    what ends the chord's sustain right at the next chord's
+    attack, on a raised cosine from 1 to 0, without touching
+    this note's approved strike, lift or tail underneath it.
+    Every other note connects exactly as before, no gate */
+ var gate=null;
+ if(gateIt){
+  gate=AC.createGain();gate.gain.value=1;
+  src.connect(gate);gate.connect(g);
+ }else src.connect(g);
  if(state.instrument==="epiano"){
   /* a warm EP, not a Hammond: the sample sustained almost
      flat, like an organ. Now it speaks and then decays the
@@ -15162,7 +15173,7 @@ function playNote(midi,when,gainScale,together,chordVoice){
  if(sampleDur>1.8)
   g.gain.setTargetAtTime(0,when+sampleDur-0.55,0.13);
  src.start(when);src.stop(when+12);
- return {src:src,gain:g,when:when};
+ return {src:src,gain:g,when:when,gate:gate};
 }
 /* fade a sounding voice out to silence over about dur seconds,
    holding its current level first: cancelScheduledValues alone
@@ -16901,6 +16912,70 @@ function eventDurMs(pb){
   return Math.max(1400,pb.baseGapMs/state.speed+880*slow)+ringExtra;
  return pb.baseGapMs/state.speed;
 }
+/* progression sustain (Avior, 2026-12-31: in progressions
+   the sustain rides one chord over the next; shorten it
+   according to the slider, with no gaps, so one does not
+   ride over the other). With Timer Off a progression chord
+   used to letRing under the next chord for about 1.8 steps,
+   still near full level at the next attack and audible two
+   chords later, which is the mess he heard; with the Timer
+   on it was cut in 40ms at the next step, with the attack
+   45ms after that. Now every progression chord except the
+   last ends its sustain exactly at the next chord's attack,
+   in both timer modes: the chord rings at its full approved
+   level for most of its step, then its gate (see playNote)
+   eases it to silence on a raised cosine that lands on
+   zero at the attack itself, so there is no silent gap
+   before the next chord and no tail left riding over it.
+   The fade follows the Speed slider through the step it
+   ends: 16% of the step, held between 80 and 240ms, so at
+   1.0x together (980ms a chord) it fades over the last
+   157ms, at 2.0x over the last 80ms, and at slow speeds
+   the chord sustains long and still lets go inside 240ms
+   instead of dying away early. Rolled chords end the same
+   way, every rolled note together at the next chord's
+   first note. The last chord is untouched and rings out
+   exactly as before, and every other category keeps its
+   exact Timer Off ring and Timer On cut. Moving the slider
+   mid-chord moves this ending with the step (see
+   adjustPlaybackSpeed) */
+function progSustainFadeMs(durMs){
+ return Math.min(240,Math.max(80,durMs*0.16));
+}
+function scheduleProgSustainEnd(pb,endT,durMs,fromLevel,track){
+ if(!AC||!pb.chordVoices||!pb.chordVoices.length)return;
+ var nowT=AC.currentTime,
+     fade=progSustainFadeMs(durMs)/1000,
+     level=(fromLevel===undefined?1:fromLevel),
+     fadeStart=Math.max(nowT+0.005,endT-fade),
+     fadeDur=Math.max(0.02,endT-fadeStart),
+     curve=new Float32Array(48),i;
+ for(i=0;i<48;i++)
+  curve[i]=level*(0.5+0.5*Math.cos(Math.PI*i/47));
+ pb.sustainEnd=endT;pb.sustainFade=fade;
+ pb.sustainLevel=level;pb.sustainFadeStart=fadeStart;
+ pb.sustainFadeDur=fadeDur;
+ pb.chordVoices.forEach(function(v){
+  if(!v.gate)return;
+  try{
+   var p=v.gate.gain;
+   p.cancelScheduledValues(nowT);
+   p.setValueAtTime(level,nowT);
+   p.setValueCurveAtTime(curve,fadeStart,fadeDur);
+   v.src.stop(Math.max(endT,fadeStart+fadeDur)+0.05);
+  }catch(e){}
+  /* tracked as a ringing voice from the start, so Pause,
+     Replay, a new question or leaving the app cut this
+     chord too, exactly like a Timer Off ring */
+  if(track){
+   ringingVoices.push(v);
+   v.src.onended=function(){
+    var j=ringingVoices.indexOf(v);
+    if(j>=0)ringingVoices.splice(j,1);
+   };
+  }
+ });
+}
 function startPlayback(ev,btn,onDone,firstDelay){
  if(playback||playbackPending)return false;
  /* a previous exercise's release room may still be ringing
@@ -16923,17 +16998,35 @@ function startPlayback(ev,btn,onDone,firstDelay){
     as one block, Ascending rolls it from low to high, Descending
     from high to low, at the note pace above */
  var arp=(state.cat==="progressions"&&state.dir!=="together")?state.dir:null;
+ /* a progression is the Progressions category, and also the
+    Settings 2-5-1 example, which is the one other playback
+    made of several chords in a row; no interval, chord or
+    scale playback has that shape, so the sustain ending
+    above reaches progressions only */
+ var isProg=state.cat==="progressions"||
+  (ev.length>1&&ev.every(function(ch){return ch.length>1;}));
  playback={ev:ev,i:0,btn:btn,onDone:onDone,baseGapMs:baseGapMs,arp:arp,
            durMs:0,startedAt:0,timeout:null,isLast:false,noteCount:0,
-           firstDelay:firstDelay||0};
+           firstDelay:firstDelay||0,isProg:isProg,chordVoices:[],
+           sustainEnd:0,sustainFade:0,sustainLevel:1,
+           sustainFadeStart:0,sustainFadeDur:0};
  if(btn)btn.classList.add("previewing");
  stepPlayback();
  return true;
 }
 function stepPlayback(){
  var pb=playback;if(!pb)return;
+ var stepT=AC?AC.currentTime:0;
  var hadVoices=activeVoices.length>0;
- if(state.timer===0&&hadVoices){
+ if(pb.isProg&&pb.i>0&&hadVoices){
+  /* the previous progression chord is already ending its
+     sustain exactly at this chord's attack (see
+     scheduleProgSustainEnd), so it is neither let ring
+     under this chord nor cut short before it: it is simply
+     let go of here, and its gate lands it on silence as
+     this attack lands */
+  activeVoices=[];
+ }else if(state.timer===0&&hadVoices){
   /* Timer Off: the previous notes are not cut, they ring
      on under the new ones and decay away (see letRing).
      The ring lasts about 1.8 steps, so the Speed slider
@@ -17057,7 +17150,8 @@ function stepPlayback(){
      notes are not marked and sound exactly as
      before */
   var v=playNote(m,when,scale,notes.length>1,
-   notes.length>1||state.cat==="chords");
+   notes.length>1||state.cat==="chords",
+   pb.isProg&&!pb.isLast);
   if(v)activeVoices.push(v);
  });
  if(!pb.btn)spawnRing();
@@ -17065,6 +17159,14 @@ function stepPlayback(){
  scheduleReplayHint(pb);
  pb.durMs=eventDurMs(pb);
  pb.startedAt=performance.now();
+ if(pb.isProg&&!pb.isLast){
+  /* this chord's sustain ends at the next chord's attack:
+     the step timeout below, plus the 45ms the next attack
+     waits after it, with no gap and no overlap */
+  pb.chordVoices=activeVoices.slice();
+  scheduleProgSustainEnd(pb,stepT+pb.durMs/1000+0.045,
+   pb.durMs,1,true);
+ }else pb.chordVoices=[];
  /* playback never begins while Pause is on: Pause calls
     off a start still loading, and Replay, a preview and
     a new question each leave the pause before starting */
@@ -17089,6 +17191,23 @@ function adjustPlaybackSpeed(){
  var newDur=eventDurMs(pb);
  pb.durMs=newDur;pb.startedAt=now-frac*newDur;
  scheduleStep(pb,newDur*(1-frac));
+ /* a progression chord's sustain ending moves with its
+    step, so dragging the slider mid-chord still lands the
+    chord on silence exactly at the next attack, at the new
+    speed. If the fade has already begun, it continues from
+    the level the gate has reached, never swelling back up */
+ if(pb.isProg&&!pb.isLast&&AC&&
+    pb.chordVoices&&pb.chordVoices.length){
+  var nowT=AC.currentTime,level=pb.sustainLevel||0;
+  if(nowT>=pb.sustainEnd)level=0;
+  else if(nowT>pb.sustainFadeStart)
+   level=(pb.sustainLevel||0)*(0.5+0.5*Math.cos(Math.PI*
+    Math.min(1,(nowT-pb.sustainFadeStart)/
+     pb.sustainFadeDur)));
+  if(level>0)
+   scheduleProgSustainEnd(pb,
+    nowT+newDur*(1-frac)/1000+0.045,newDur,level,false);
+ }
 }
 function notesOfEvents(ev){
  var notes=[];
