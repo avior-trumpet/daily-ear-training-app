@@ -11264,15 +11264,18 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
    (Avior: mark his own device clearly, so his opens and
    exercises stop mixing into the analytics, but nobody
    else should see a switch for it). There is no visible
-   control anywhere: the marking is turned on and off
-   only by opening the app once with ?owner=1 in the
-   address, and a clear confirmation appears. While it
-   is on, a green line in the footer says this device is
-   not counted, so he can see at a glance that the
-   marking is active; on every other device nothing at
-   all appears and nothing moves. Deleting this block,
-   the footer line and the owner block in the analytics
-   code restores counting on every device */
+   control anywhere: in a browser tab the marking is
+   turned on and off only by opening the app once with
+   ?owner=1 in the address, and in the home-screen copy
+   (the bookmark, which has no address bar and keeps its
+   own separate storage) only by tapping the Daily logo
+   twenty times, and a clear confirmation appears either
+   way. While it is on, a green line in the footer says
+   this device is not counted, so he can see at a glance
+   that the marking is active; on every other device
+   nothing at all appears and nothing moves. Deleting
+   this block, the footer line and the owner block in
+   the analytics code restores counting on every device */
 .ownerbadge{display:none;margin:18px auto 0;max-width:420px;
  padding:11px 14px;border-radius:14px;border:1.5px solid #3f7430;
  background:linear-gradient(180deg,#f2f7e8,#e2efcf);color:#2e5c22;
@@ -11288,8 +11291,29 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
  box-shadow:0 6px 0 #9db98a,0 18px 34px rgba(60,90,40,.30),inset 0 1px 0 #fff;
  transition:opacity .22s ease,transform .22s ease}
 .ownertoast.on{opacity:1;transform:translate(-50%,0)}
+/* the twentieth logo tap in the home-screen copy: the logo
+   itself pulses once with a green glow, so the activation
+   is unmistakable even before the confirmation line is
+   read; transform and filter only, so nothing on the page
+   moves or changes size. In the home-screen copy alone
+   the logo also refuses the long-press callout and text
+   selection, so twenty quick taps are never interrupted;
+   in a browser tab the logo is exactly as it always was */
+html.standalone .brand{-webkit-touch-callout:none;
+ -webkit-user-select:none;user-select:none}
+.brand.ownerpulse img{animation:ownerPulse .95s ease}
+@keyframes ownerPulse{
+ 0%{transform:scale(1);filter:none}
+ 30%{transform:scale(1.13);
+  filter:drop-shadow(0 0 14px rgba(90,160,60,.85))}
+ 55%{transform:scale(.97);
+  filter:drop-shadow(0 0 8px rgba(90,160,60,.6))}
+ 78%{transform:scale(1.06);
+  filter:drop-shadow(0 0 12px rgba(90,160,60,.75))}
+ 100%{transform:scale(1);filter:none}}
 @media (prefers-reduced-motion:reduce){
- .ownertoast{transition:none}}
+ .ownertoast{transition:none}
+ .brand.ownerpulse img{animation:none}}
 </style>
 </head>
 <body>
@@ -12112,22 +12136,27 @@ var analyticsQueue=[];
    marking lives in this browser's own storage, under
    its own key, separate from the app settings, so Reset
    to defaults never clears it. There is no visible
-   control anywhere: it is turned on and off only by
-   opening the app once with ?owner=1 in the address
-   (?owner=0 turns it back off); the footer then carries
-   a clear green line, "Owner device — this device is
-   not counted", so he can see the marking is active,
-   and turning it on shows a clear confirmation. While
-   it is on, the counting script is never loaded and no
-   event is ever sent, so this device adds nothing to
-   the numbers: no open, no exercise, no button.
-   GoatCounter's own skipgc flag is kept in step as a
-   second lock. Each browser and the home-screen copy
-   keep their own storage, so it is turned on once in
-   each place he opens the app from, by opening that
-   copy once with ?owner=1 in the address. The marking
-   lives in storage, not in the page, so it persists
-   across app updates. */
+   control anywhere: in a browser tab it is turned on
+   and off only by opening the app once with ?owner=1
+   in the address (?owner=0 turns it back off), and in
+   the home-screen copy only, which has no address bar,
+   by tapping the Daily logo twenty times (Avior,
+   2026-12-31: the bookmark is separate storage, so the
+   browser marking never reached it, and he does not
+   want a separate link or a new bookmark that would
+   lose his settings and progress). The footer then
+   carries a clear green line, "Owner device — this
+   device is not counted", so he can see the marking is
+   active, and turning it on shows a clear confirmation.
+   While it is on, the counting script is never loaded
+   and no event is ever sent, so this device adds
+   nothing to the numbers: no open, no exercise, no
+   button. GoatCounter's own skipgc flag is kept in
+   step as a second lock. Each browser and the
+   home-screen copy keep their own storage, so it is
+   turned on once in each place he opens the app from.
+   The marking lives in storage, not in the page, so it
+   persists across app updates. */
 var OWNER_DEVICE_KEY="daily-ear-training-owner-device";
 var ownerDevice=false,analyticsStarted=false,ownerToastTimer=0;
 try{
@@ -12167,11 +12196,69 @@ function ownerRender(){
  }catch(e){}
 }
 try{
- /* no control is ever shown and the logo does nothing:
-    the marking is set only by ?owner=1 in the address
-    (handled above), and the confirmation below appears
-    only on that open */
+ /* no control is ever shown: in a browser tab the logo
+    does nothing and the marking is set only by ?owner=1
+    in the address (handled above), with the confirmation
+    below appearing only on that open. In the home-screen
+    copy alone (standalone: the bookmark on his home
+    screen, which has no address bar and its own storage
+    the browser marking cannot reach), twenty taps on
+    the Daily logo turn the marking on instead: the logo
+    pulses once, the same clear confirmation appears and
+    the green footer line stays, so he knows for certain
+    this copy is not counted. Twenty taps again only
+    reconfirm it, they never turn it back off, so a
+    miscount or a second check can never undo it; the
+    count resets after three seconds without a tap, so
+    ordinary use never adds up to twenty. The one open
+    in which he taps may already have counted as an open
+    before the twentieth tap; from that tap on, and on
+    every later open, this copy sends nothing at all */
  ownerRender();
+ var ownerStandalone=false;
+ try{
+  ownerStandalone=
+   document.documentElement.classList.contains("standalone")||
+   window.navigator.standalone===true||
+   (window.matchMedia&&
+    (matchMedia("(display-mode: standalone)").matches||
+     matchMedia("(display-mode: fullscreen)").matches));
+ }catch(e2){}
+ if(ownerStandalone){
+  var ownerBrand=document.querySelector(".brand");
+  var ownerLogoTaps=0,ownerLogoTapTimer=0;
+  if(ownerBrand)ownerBrand.addEventListener("click",function(){
+   ownerLogoTaps++;
+   window.clearTimeout(ownerLogoTapTimer);
+   if(ownerLogoTaps<20){
+    ownerLogoTapTimer=window.setTimeout(function(){
+     ownerLogoTaps=0;},3000);
+    return;
+   }
+   ownerLogoTaps=0;
+   var ownerWasMarked=ownerDevice,ownerSaved=false;
+   try{
+    window.localStorage.setItem(OWNER_DEVICE_KEY,"1");
+    ownerSaved=
+     window.localStorage.getItem(OWNER_DEVICE_KEY)==="1";
+   }catch(e3){}
+   ownerDevice=true;
+   analyticsQueue=[];
+   ownerSyncSkipFlag();
+   ownerRender();
+   ownerBrand.classList.remove("ownerpulse");
+   void ownerBrand.offsetWidth;
+   ownerBrand.classList.add("ownerpulse");
+   window.setTimeout(function(){
+    ownerBrand.classList.remove("ownerpulse");},1100);
+   if(!ownerSaved)
+    ownerShowToast("Marked for this open only — this device could not save the marking, so it is not counted until you close the app.");
+   else if(ownerWasMarked)
+    ownerShowToast("✓ Already marked — this device is not counted in the analytics.");
+   else
+    ownerShowToast("✓ Done. This device is marked, and it is not counted in the analytics.");
+  });
+ }
  var ownerParamNow=null;
  try{ownerParamNow=new URLSearchParams(window.location.search).get("owner");}
  catch(e2){}
