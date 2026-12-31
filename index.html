@@ -11177,10 +11177,10 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
    V chord sits one small row of tension keys: V7,
    V7♭9, V7♯9, V7♯11 and V13, the same five dominants
    the Chords category already teaches. One or more
-   can be marked; each exercise draws one of the
-   marked tensions for its V chord, and the answer
-   stays the progression itself, so no answer card is
-   added and nothing on the exercise screen changes.
+   can be marked; each marked tension is its own
+   answer card on the exercise screen (Avior,
+   2026-12-31), so one ticked progression with two
+   marked tensions already makes two answers.
    A marked key is the pressed orange key, like the
    Timer keys, white words on orange, so a marked
    tension can never be mistaken for an unmarked one;
@@ -11236,6 +11236,30 @@ html.standalone #selectWarn{top:calc(12px/var(--appzoom,1))}
 .progtension.refuse{animation:shake .35s}
 @media (prefers-reduced-motion:reduce){
  .progtension.refuse{animation:none}}
+/* ===== 2026-12-31, Select scroll stable (Avior, from
+   video frames: the sheet danced, header and rows
+   jumped and overlapped while scrolling). The fold
+   rewrote section heights and slid their contents on
+   every scroll frame while the rows rode over the
+   folding head; on the phone that read as dancing
+   and overlap, not as a fold. So Select scrolls
+   plainly now, one native scroll: the whole head
+   (title, Select All, SPEED, style chips) scrolls
+   away with the cards at exactly the finger's speed,
+   nothing is rewritten while scrolling, and the only
+   things that stay put are the grab strip, the style
+   heading under it and Done, each on solid cream so
+   no row ever shows through or rides over another.
+   Scrolling back down brings the head back, as on a
+   phone. Deleting this block and the plain return in
+   measureSelFold restores the fold */
+#selectSheet{overflow-anchor:none}
+#selectSheet .selfoldhead{position:static;visibility:visible}
+#selectSheet .sellist:before{display:none}
+#selectSheet .selgrouphead{
+ margin-left:-20px;margin-right:-20px;
+ padding-left:22px;padding-right:22px;
+ background:linear-gradient(180deg,#fdf3df,#fbf0d8)}
 </style>
 </head>
 <body>
@@ -11739,10 +11763,12 @@ var PROG_DEFAULT=[0,1,2,4,7,9];
    Chords category teaches, voiced the same way (root,
    3rd, 5th, ♭7th, and the tension above; V13 adds the
    9th and the 13th, exactly as Dominant 13th does).
-   One or more can be marked, and each exercise draws
-   one of the marked tensions for its V chord; the
-   answer stays the progression, so the answer cards
-   never change. Only the dominant itself is touched:
+   One or more can be marked, and each marked tension
+   is its own answer (Avior, 2026-12-31): one ticked
+   progression with two marked tensions is two answers
+   to choose between, exactly like two ticked
+   progressions, and marking more tensions makes more
+   answer cards. Only the dominant itself is touched:
    no Major 7 becomes a Major 9, the secondary
    dominants (VI7 in 3-6-2-5) keep their plain 7th,
    and Pop, Blues and Classical progressions are not
@@ -11804,6 +11830,51 @@ function progChordsWithTension(idx,tensionKey){
  return chords.map(function(ch,i){
   return i===pos?notes:ch;});
 }
+/* each marked tension is its own answer (Avior,
+   2026-12-31): the answers on offer are the ticked
+   progressions expanded by their marked tensions, so
+   one progression with V7♭9 and V7♯9 marked stands as
+   two answer cards and already counts as the two
+   answers practice needs, and every extra marked
+   tension anywhere adds another card. A progression
+   with no V, and every other category, contributes
+   exactly the one answer it always did */
+function progAnswerVariants(){
+ var out=[];
+ state.selected.progressions.forEach(function(idx){
+  if(PROG_DOMINANT[idx]===undefined)
+   out.push({idx:idx,tension:null});
+  else progTensionKeys(idx).forEach(function(key){
+   out.push({idx:idx,tension:key});});
+ });
+ return out;
+}
+function answerVariants(){
+ if(state.cat==="progressions")return progAnswerVariants();
+ return state.selected[state.cat].map(function(idx){
+  return {idx:idx,tension:null};});
+}
+function answerCount(){return answerVariants().length;}
+function sameVariant(a,b){
+ return !!a&&!!b&&a.idx===b.idx&&
+  (a.tension||null)===(b.tension||null);
+}
+/* an answer's two names with its tension on the V:
+   IIm7 V7♭9 IMaj7 and 2-5♭9-1; plain V7 is 5, and
+   V13 stands as 5¹³ in numbers so it can never read
+   as a plain 513 */
+function progVariantNames(idx,tension){
+ var item=DATA.progressions.items[idx],
+  roman=item[0].split(" "),nums=item[1].split("-"),
+  pos=PROG_DOMINANT[idx];
+ if(tension&&pos!==undefined){
+  PROG_TENSIONS.forEach(function(tn){
+   if(tn.key===tension)roman[pos]=tn.label;});
+  nums[pos]="5"+(tension==="7"?"":tension==="b9"?"♭9":
+   tension==="s9"?"♯9":tension==="s11"?"♯11":"¹³");
+ }
+ return {roman:roman.join(" "),numbers:nums.join("-")};
+}
 /* Scales grew from the original 12 to 20 on 2026-12-27: the
    eight standard jazz scales Avior asked for (Harmonic Major,
    Phrygian Dominant, Lydian Dominant, Altered, Whole Tone,
@@ -11828,7 +11899,8 @@ var autoLast=3;
 
 /* ---------- anonymous analytics (GoatCounter), ACTIVE ----------
    Avior, 2026-12-30: private counts for him only (app opens, exercises
-   started/completed per category, instrument used), anonymous and
+   started/completed per category, instrument used, Daily Routine link
+   clicks, and since 2026-12-31 every button in the app), anonymous and
    aggregate, no cookies, no names/emails/free text/device IDs, and the
    app must look and behave exactly as before.
    TO ACTIVATE: Avior creates his own free GoatCounter account (his email,
@@ -11869,6 +11941,92 @@ function analyticsEvent(name){
   (document.head||document.documentElement).appendChild(s);
  }catch(e){}
 })();
+/* Daily Routine link clicks (Avior, 2026-12-31): both links open in a
+   new tab, so this page stays alive and the count goes out normally.
+   Bottom pill and the Settings card are counted apart, so he can see
+   which one people tap; the two added together are the total. */
+try{
+ var drBottomLink=document.querySelector(".drlink-foot");
+ if(drBottomLink)drBottomLink.addEventListener("click",function(){
+  analyticsEvent("daily-routine-click-bottom");});
+ var drSettingsLink=document.querySelector(".drlink-big");
+ if(drSettingsLink)drSettingsLink.addEventListener("click",function(){
+  analyticsEvent("daily-routine-click-settings");});
+}catch(e){}
+/* Every button measured (Avior, 2026-12-31): one delegated listener
+   counts each tap as button-<name>, so buttons built later (answers,
+   select chips, install tabs) are counted too, and any future button
+   falls back to a slug of its id or class. Value choices (category,
+   register, direction, timer, auto next, language, instrument, answer
+   names, click sound) are counted at their own handlers only when the
+   choice actually changes, with the chosen value in the name, and are
+   skipped here so nothing counts twice; the same for controls whose
+   tap is stopped or guarded before it reaches the document (volume
+   circle and toggles, answer/select speakers, group badges, tension
+   keys, credits and language rows). A scroll drag that started on a
+   button never reaches this listener: the page and sheet guards stop
+   that click first, so scrolling counts nothing. Sliders count once,
+   on release, with the value landed on. */
+try{
+ var buttonEventNames={gearBtn:"settings-open",pauseBtn:"pause",
+  playBtn:"play",replayBtn:"replay",closeSheetX:"settings-close",
+  closeSheet:"settings-close",goalPlus:"goal-plus",
+  goalMinus:"goal-minus",timerReset:"timer-reset",
+  autoReset:"auto-next-reset",installBtn:"install",
+  replayTourBtn:"tour-replay",resetBtn:"reset-settings",
+  closeSelectX:"select-close-x",selectAll:"select-all",
+  selectNone:"select-none",closeSelect:"select-done",
+  tourClose:"tour-close",tourBack:"tour-back",tourNext:"tour-next"};
+ var buttonCountedElsewhere={selectBar:1,autoOffBtn:1,autoBtn:1,
+  countNum:1,countStop:1,volPill:1,muteToggle:1,vibToggle:1,
+  creditsToggle:1,langToggle:1};
+ function analyticsSlug(s){
+  return String(s||"").replace(/([a-z0-9])([A-Z])/g,"$1-$2")
+   .toLowerCase().replace(/[^a-z0-9]+/g,"-")
+   .replace(/^-+|-+$/g,"");
+ }
+ document.addEventListener("click",function(e){
+  try{
+   if(!e.target||!e.target.closest)return;
+   var el=e.target.closest("button,a,[role='button']");
+   if(!el||el.disabled)return;
+   if(el.id&&buttonCountedElsewhere[el.id])return;
+   if(el.closest(".drlink,#dirSeg,#timerSeg,#timerReplica,"+
+      "#autoReplica,.autopopt"))return;
+   if(el.classList.contains("cat")||
+      el.classList.contains("knobwrap")||
+      el.classList.contains("vsound"))return;
+   if(el.hasAttribute("data-lang")||
+      el.hasAttribute("data-instrument")||
+      el.hasAttribute("data-naming")||
+      el.hasAttribute("data-prognaming")||
+      el.hasAttribute("data-namepanel")||
+      el.hasAttribute("data-timepanel"))return;
+   var name=null;
+   if(el.id&&buttonEventNames[el.id])name=buttonEventNames[el.id];
+   else if(el.classList.contains("anschoose"))name="answer";
+   else if(el.classList.contains("progchip"))name="select-group";
+   else if(el.hasAttribute("data-igplatform"))
+    name="install-tab-"+el.getAttribute("data-igplatform");
+   else if(el.classList.contains("timerstep"))
+    name=(el.closest("#autoOpts")?"auto-next-step-":"timer-step-")+
+     (el.getAttribute("data-d")==="1"?"plus":"minus");
+   else if(el.tagName==="A")
+    name="social-"+(analyticsSlug(el.getAttribute("aria-label"))||"link");
+   else name=analyticsSlug(el.id||el.className)||"unknown";
+   analyticsEvent("button-"+name);
+  }catch(err){}
+ });
+ ["speed","selectSpeed"].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el)el.addEventListener("change",function(){
+   analyticsEvent("button-speed-"+state.speed.toFixed(1));});
+ });
+ var volumeSlider=document.getElementById("volume");
+ if(volumeSlider)volumeSlider.addEventListener("change",function(){
+  analyticsEvent("button-volume-"+
+   Math.round(parseFloat(volumeSlider.value)));});
+}catch(e){}
 
 /* ---------- real instrument samples ----------
    Piano A is the Salamander grand the app started with. Steel
@@ -13632,9 +13790,18 @@ function dropAudioContext(){
  ensureAudioContext();
 }
 var resumeAskedFor=null,resumeAskedAt=0,deadContext=null;
+/* true from the moment the app is left (blur, hidden,
+   pagehide) until it is back in front: while it stands,
+   no sound may start and the master stays at zero */
+var leftApp=false;
 var clockSeenFor=null,clockSeenAt=0,clockSeenTime=0;
 function unlockAudio(fromGesture){
+ /* nothing wakes or starts while the app is away:
+    a stray touchend or timer on the way out must not
+    resume the context into the background drone */
+ if(document.hidden)return Promise.resolve();
  ensureAudioContext();
+ restoreMasterAfterLeave();
  audioEverUnlocked=true;
  /* Avior, 2026-12-30, still: sound from the link, silence
     from the home-screen copy. The home-screen copy keeps
@@ -13741,11 +13908,14 @@ function unlockAudio(fromGesture){
    so both handlers ask through audioEverUnlocked, which
    a suspension does not clear */
 document.addEventListener("visibilitychange",function(){
- if(!document.hidden&&AC&&audioEverUnlocked&&
-    AC.state!=="running")
-  unlockAudio();
+ if(!document.hidden){
+  restoreMasterAfterLeave();
+  if(AC&&audioEverUnlocked&&AC.state!=="running")
+   unlockAudio();
+ }
 });
 window.addEventListener("pageshow",function(){
+ restoreMasterAfterLeave();
  if(AC&&audioEverUnlocked&&AC.state!=="running")
   unlockAudio();
 });
@@ -14666,6 +14836,16 @@ function fadeOutVoice(v,t,dur){
    v.src.stop(t);
    return;
   }
+  if(dur<=0.012){
+   /* the leave cut: silence now, not a fade the
+      phone can freeze halfway into a drone when it
+      throttles the engine in the background */
+   p.cancelScheduledValues(t);
+   p.setValueAtTime(0,t);
+   p.value=0;
+   v.src.stop(t+0.005);
+   return;
+  }
   if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);
   else{p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);}
   p.setTargetAtTime(0,t,Math.max(0.004,dur/3));
@@ -15184,8 +15364,10 @@ ensureClickBuf(clickChoice);
 document.addEventListener("pointerdown",function(){
  ensureClickBuf(clickChoice);
 });
+var clickVoices=[];
 function playClick(k,exact,opts){
  opts=opts||{};
+ if(leftApp||document.hidden)return;
  /* while the context is still suspended a scheduled click only
     sounds when it unlocks, so queue at most one: the tap that
     unlocks is heard, and repeated taps never burst out together */
@@ -15236,6 +15418,13 @@ function playClick(k,exact,opts){
  src.connect(g);
  g.connect(masterGain);
  src.start(t);
+ /* tracked, so leaving the app can stop a click
+    mid-knock like every other sound */
+ var cv={src:src,gain:g,when:t};
+ clickVoices.push(cv);
+ src.onended=function(){
+  var i=clickVoices.indexOf(cv);
+  if(i>=0)clickVoices.splice(i,1);};
  if(opts.trim){ /* a short tick, not the whole knock: hold the
    gain through the knock itself and fade only in the last
    35ms, so a sound whose peak lands late (sound 3, ~41ms in)
@@ -15388,6 +15577,7 @@ function strikeVolumeNote(){
   return;
  }
  unlockAudio();
+ if(leftApp||document.hidden)return;
  var t=AC.currentTime;
  volLastStrikeAt=performance.now();
  /* bring the master gain to the exact percent before the strike,
@@ -15489,6 +15679,8 @@ Array.prototype.forEach.call(document.querySelectorAll("#clickSounds .vsound"),f
  addHapticOverlay(b);
  b.onclick=function(e){
   e.stopPropagation();haptic(false);
+  if(clickChoice!==b.getAttribute("data-click"))
+   analyticsEvent("button-click-sound-"+b.getAttribute("data-click"));
   clickChoice=b.getAttribute("data-click");savePrefs();
   clearTimeout(tickTimer);tickTimer=null;ensureClickBuf(clickChoice);
   Array.prototype.forEach.call(document.querySelectorAll("#clickSounds .vsound"),function(o){
@@ -15531,6 +15723,7 @@ Array.prototype.forEach.call(document.querySelectorAll("#clickSounds .vsound"),f
 var feedbackGain=null;
 function feedbackSound(good){
  unlockAudio();
+ if(leftApp||document.hidden)return;
  /* The success sound speaks 20ms after the tap exactly
     as it did before the changes Avior heard as its
     beginning being cut (2026-12-28): no wait and no
@@ -15648,14 +15841,18 @@ function newQuestion(play){
     over: it fades out quickly and stops here,
     before the new exercise sounds */
  fadeOutReplayHint();
- var pool=state.selected[state.cat];
- if(pool.length<2){ /* after None, until at least 2 are picked again */
+ /* the pool is answers, not ticked rows: in
+    Progressions each marked tension is its own
+    answer, so one ticked progression with two
+    marked tensions is already a pool of two */
+ var pool=answerVariants();
+ if(pool.length<2){ /* after None, until at least 2 answers are picked again */
   state.question=null;state.answered=false;state.played=false;
   stopTimer();renderAnswers(!!play);setStatus("Pick at least 2","bad");
   $("ansHint").textContent=t(DATA[state.cat].hint);
   return;
  }
- var idx=pool[Math.floor(Math.random()*pool.length)];
+ var pick=pool[Math.floor(Math.random()*pool.length)];
  /* with three or more choices the previous answer is
     not repeated straight away, so the exercise always
     moves on. With exactly two choices (Major and Minor
@@ -15665,21 +15862,18 @@ function newQuestion(play){
     (reported 2026-12-31). Two choices therefore draw
     freely every time: the same answer can come again,
     and neither answer can be predicted from the last */
- if(state.question&&pool.length>2){var guard=0;while(idx===state.question.idx&&guard++<8)idx=pool[Math.floor(Math.random()*pool.length)];}
+ if(state.question&&pool.length>2){var guard=0;while(sameVariant(pick,state.question)&&guard++<8)pick=pool[Math.floor(Math.random()*pool.length)];}
  /* when a two-choice draw does repeat the answer, it
     still sounds from a new root, so the exercise is
     never the identical one twice in a row */
  var root=rootMidi();
- if(state.question&&pool.length===2&&idx===state.question.idx){
+ if(state.question&&pool.length===2&&sameVariant(pick,state.question)){
   var rguard=0;
   while(root===state.question.root&&rguard++<8)root=rootMidi();
  }
- /* a Jazz progression's dominant tension is drawn once,
-    here, from the tensions marked for it in Select, and
-    kept with the question, so Replay hears the very
-    same dominant again; the answer is the progression */
- state.question={idx:idx,root:root,
-  tension:state.cat==="progressions"?drawProgTension(idx):null};
+ /* the drawn answer carries its tension with it, so
+    Replay hears the very same dominant again */
+ state.question={idx:pick.idx,root:root,tension:pick.tension};
  state.answered=false;state.played=false;
  stopTimer();renderAnswers(!!play);setStatus("Tap to play","");
  $("ansHint").textContent=t(DATA[state.cat].hint);
@@ -15881,12 +16075,16 @@ function cutPreviewVoices(fadeDur){
  if(typeof instrumentPreviewVoices!=="undefined"&&instrumentPreviewVoices.length){
   instrumentPreviewVoices.forEach(function(v){fadeOutVoice(v,t,dur);});
   instrumentPreviewVoices=[];cut=true;}
+ if(typeof clickVoices!=="undefined"&&clickVoices.length){
+  clickVoices.forEach(function(v){fadeOutVoice(v,t,dur);});
+  clickVoices=[];cut=true;}
  if(typeof feedbackGain!=="undefined"&&feedbackGain){
   try{
    var p=feedbackGain.gain;
    if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);
    else{p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);}
    p.setTargetAtTime(0,t,Math.max(0.004,dur/3));
+   if(dur<=0.012)p.value=0;
   }catch(e){}
   feedbackGain=null;cut=true;}
  return cut;
@@ -16197,10 +16395,62 @@ function stopPlayback(fadeDur){
    same reason Pause never suspends it, and the return
    handlers above still ask for the sound back on the way
    in. No level, note, timing or design changes */
+function restoreMasterAfterLeave(){
+ if(!leftApp||document.hidden)return;
+ leftApp=false;
+ if(AC&&masterGain){
+  try{
+   var mg=masterGain.gain,t=AC.currentTime;
+   mg.cancelScheduledValues(t);
+   mg.setValueAtTime(volumeGain(),t);
+   mg.value=volumeGain();
+  }catch(e){}
+ }
+}
 function cutSoundOnLeave(){
- pausePlayback(0.09);
- stopSound(0.09);
- cutPreviewVoices(0.09);
+ leftApp=true;
+ /* hard silence first (Avior, 2026-12-31, again: the
+    analogue drone on leaving). A 90ms fade runs on
+    the audio clock, and the phone throttles that
+    clock the moment the app leaves, so the fade
+    froze halfway and the chord sustained as a drone.
+    Now the master and the release wet go to zero at
+    once, every voice stops at once, the context is
+    suspended, and nothing may start while away (see
+    leftApp in unlockAudio, playClick, feedbackSound
+    and the previews), so leaving lands on silence in
+    the same instant and no sound begins on the way
+    out. Coming back restores the master at the
+    chosen volume and asks for the context back, and
+    the exercise is found paused, as before */
+ if(AC&&masterGain){
+  try{
+   var mg=masterGain.gain,t0=AC.currentTime;
+   mg.cancelScheduledValues(t0);
+   mg.setValueAtTime(0,t0);
+   mg.value=0;
+  }catch(e){}
+ }
+ if(AC&&releaseWet){
+  try{
+   var rw=releaseWet.gain,tw=AC.currentTime;
+   rw.cancelScheduledValues(tw);
+   rw.setValueAtTime(0,tw);
+   rw.value=0;
+  }catch(e){}
+ }
+ queuedClick=false;
+ clearTimeout(volPreviewTimer);volPreviewTimer=null;
+ clearTimeout(tickTimer);tickTimer=null;
+ pausePlayback(0.01);
+ stopSound(0.01);
+ cutPreviewVoices(0.01);
+ if(AC&&AC.state==="running"){
+  try{
+   var sp=AC.suspend();
+   if(sp&&sp.catch)sp.catch(function(){});
+  }catch(e){}
+ }
  /* the release room's wet tail is cut too (Avior,
     2026-12-30, again: leaving the home-screen copy,
     the play does not stop at once). Closing the send
@@ -16217,21 +16467,21 @@ function cutSoundOnLeave(){
  if(AC&&releaseWet&&releaseConnected){
   try{
    var wp=releaseWet.gain,t=AC.currentTime;
-   if(wp.cancelAndHoldAtTime)wp.cancelAndHoldAtTime(t);
-   else{wp.cancelScheduledValues(t);
-    wp.setValueAtTime(wp.value,t);}
-   wp.setTargetAtTime(0,t,0.03);
+   wp.cancelScheduledValues(t);
+   wp.setValueAtTime(0,t);
+   wp.value=0;
   }catch(e){}
-  clearTimeout(releaseOffTimer);
-  releaseOffTimer=setTimeout(function(){
-   releaseOffTimer=null;
-   if(!releaseWet||!releaseConnected)return;
-   try{releaseWet.disconnect();}catch(e){}
-   releaseConnected=false;
-  },180);
+  clearTimeout(releaseOffTimer);releaseOffTimer=null;
+  try{releaseWet.disconnect();}catch(e){}
+  releaseConnected=false;
  }
 }
 window.addEventListener("blur",cutSoundOnLeave);
+window.addEventListener("focus",function(){
+ restoreMasterAfterLeave();
+ if(AC&&audioEverUnlocked&&AC.state!=="running")
+  unlockAudio();
+});
 window.addEventListener("pagehide",cutSoundOnLeave);
 document.addEventListener("visibilitychange",function(){
  if(document.hidden)cutSoundOnLeave();
@@ -16488,7 +16738,7 @@ function notesOfEvents(ev){
  ev.forEach(function(ch){ch.forEach(function(n){notes.push(n);});});
  return notes;
 }
-function previewItem(idx,btn){
+function previewItem(idx,btn,tension){
  /* a speaker pressed mid-preview fades that preview out fast
     and plays this one instead, like Replay; pressed while the
     exercise itself is playing or loading, it still does
@@ -16502,7 +16752,10 @@ function previewItem(idx,btn){
  var gen=++playbackGen;
  playbackPending=true;previewPending=true;
  var root=state.question?state.question.root:rootMidi();
- var ev=eventsForItem(idx,root);
+ /* an answer card passes its own tension, so its
+    speaker hears exactly that answer; a Select row
+    passes none and draws a marked tension, as before */
+ var ev=eventsForItem(idx,root,tension);
  loadNotesReady(state.instrument,notesOfEvents(ev))
   .then(function(ready){
    return unlockAudio().then(function(){return ready;});
@@ -16674,7 +16927,8 @@ function timeUp(){
     auto-continue seconds chosen in Settings (3 by default,
     Off waits for Play) */
  var itWas="It was "+(state.cat==="progressions"
-  ?displayPlain(state.cat,DATA[state.cat].items[state.question.idx])
+  ?displayPlain(state.cat,DATA[state.cat].items[state.question.idx],
+   state.question.idx,state.question.tension)
   :DATA[state.cat].items[state.question.idx][1]);
  if(state.autoNext>0)startNextCountdown(itWas);
  else setStatus(itWas,"bad");
@@ -16757,18 +17011,21 @@ function startNextCountdown(answerShort){
  if(paused)nextCtl.pause();
 }
 function markWeak(){
- var k=state.cat+":"+state.question.idx;
+ var k=state.cat+":"+state.question.idx+
+  (state.question.tension?":"+state.question.tension:"");
  state.weak[k]=(state.weak[k]||0)+1;
 }
 function reveal(){
  var btns=$("answers").children;
  for(var i=0;i<btns.length;i++){
   btns[i].classList.add("previewable");
-  if(+btns[i].dataset.idx===state.question.idx)btns[i].classList.add("correct");
+  if(+btns[i].dataset.idx===state.question.idx&&
+     (btns[i].dataset.tension||null)===(state.question.tension||null))
+   btns[i].classList.add("correct");
  }
  $("ansHint").textContent=t("TAP THE SPEAKER TO HEAR");
 }
-function answer(idx,btn){
+function answer(idx,tension,btn){
  /* after answering, tapping the answer itself does nothing: hearing an
     item is the speaker button's job only, never the whole square */
  if(state.answered)return;
@@ -16787,14 +17044,17 @@ function answer(idx,btn){
     answer it runs whether the Timer is on or off, and the
     X above the seconds cancels it */
  var auto=(state.autoNext>0);
- if(idx===state.question.idx){
+ if(idx===state.question.idx&&
+    (tension||null)===(state.question.tension||null)){
   state.correct++;state.streak++;answerHaptic(true);feedbackSound(true);reveal();spawnSparks();
   var good="Correct! 🎉 Streak "+state.streak;
   if(auto)startNextCountdown(good);else setStatus(good,"good");
  }else{
   state.streak=0;markWeak();answerHaptic(false,btn);feedbackSound(false);
   btn.classList.add("wrong");reveal();
-  var bad="It was "+displayPlain(state.cat,DATA[state.cat].items[state.question.idx]);
+  var bad="It was "+displayPlain(state.cat,
+   DATA[state.cat].items[state.question.idx],
+   state.question.idx,state.question.tension);
   if(auto)startNextCountdown(bad);else setStatus(bad,"bad");
  }
 }
@@ -16892,7 +17152,9 @@ function renderCats(){
   var b=document.createElement("button");
   b.className="cat"+(state.cat===key?" sel":"");b.dataset.cat=key;
   b.innerHTML=ICONS[key]+"<span>"+t(DATA[key].label)+"</span><i class='dot'></i>";
-  b.onclick=function(){clickSound();state.cat=key;savePrefs();
+  b.onclick=function(){clickSound();
+   if(state.cat!==key)analyticsEvent("button-category-"+key);
+   state.cat=key;savePrefs();
    pulseSelectDial();
    /* renderCats rebuilds this very button: doing it inside
       the tap would remove the label overlay before its
@@ -16917,6 +17179,7 @@ function paintReg(){
 }
 function selectReg(v){
  if(state.reg===v)return;
+ analyticsEvent("button-register-"+v);
  state.reg=v;savePrefs();paintReg();clickSound();
  if(state.question)state.question.root=rootMidi();
 }
@@ -17135,7 +17398,9 @@ function renderReg(){
   b.innerHTML="<span class='knobring'><span class='knob'></span></span><span class='klabel'>"+t(r[1])+"</span><span class='kdot'></span>";
   b.onclick=function(){
    if(Date.now()<regDragSuppressClickUntil)return;
-   clickSound();state.reg=r[0];savePrefs();renderReg();playRegCircleAnim(p.children[idx]);if(state.question)state.question.root=rootMidi();
+   clickSound();
+   if(state.reg!==r[0])analyticsEvent("button-register-"+r[0]);
+   state.reg=r[0];savePrefs();renderReg();playRegCircleAnim(p.children[idx]);if(state.question)state.question.root=rootMidi();
   };
   p.appendChild(b);addHapticOverlay(b);addKnobDrag(b,idx);
  });
@@ -17147,11 +17412,13 @@ var SPEAKER_ICON='<svg width="21" height="21" viewBox="0 0 24 24" fill="currentC
    Progressions have their own choice, separate from the
    general one: "roman", "numbers", or "both" (Roman on the
    card, the numbers on the speaker pill) */
-function displayPlain(cat,item){
+function displayPlain(cat,item,idx,tension){
  if(cat==="progressions"){
-  if(state.progNaming==="numbers")return item[1];
-  if(state.progNaming==="both")return item[0]+" ("+item[1]+")";
-  return item[0];
+  var names=idx===undefined?{roman:item[0],numbers:item[1]}:
+   progVariantNames(idx,tension);
+  if(state.progNaming==="numbers")return names.numbers;
+  if(state.progNaming==="both")return names.roman+" ("+names.numbers+")";
+  return names.roman;
  }
  if(state.naming==="short")return item[1];
  if(state.naming==="both")return item[0]+" ("+item[1]+")";
@@ -17159,8 +17426,11 @@ function displayPlain(cat,item){
 }
 /* a progression is a sequence, so it is built token by token with an
    arrow between chords: one line, in order, never wrapped mid-way */
-function progSeqHTML(item){
- var tokens=state.progNaming==="numbers"?item[1].split("-"):item[0].split(" ");
+function progSeqHTML(item,idx,tension){
+ var names=idx===undefined?null:progVariantNames(idx,tension);
+ var tokens=state.progNaming==="numbers"?
+  (names?names.numbers:item[1]).split("-"):
+  (names?names.roman:item[0]).split(" ");
  return "<span class='progseq'>"+tokens.map(function(t){
   return "<span class='progchord'>"+t+"</span>";
  }).join("<span class='progarrow'>→</span>")+"</span>";
@@ -17178,8 +17448,8 @@ function progSelectHTML(item){
    "<span class='prognum'>"+(nums[i]||"")+"</span></span>";
  }).join("<span class='progarrow'>→</span>")+"</span>";
 }
-function mainLabelHTML(cat,item){
- if(cat==="progressions")return progSeqHTML(item);
+function mainLabelHTML(cat,item,idx,tension){
+ if(cat==="progressions")return progSeqHTML(item,idx,tension);
  if(state.naming==="both"){
   /* two short lines, the number (or second word) dropped below
      the first, so the speaker pill fits beside the name and the
@@ -17199,15 +17469,16 @@ function renderAnswers(still){
     looking like Your Answer loaded again. Without still the
     cards themselves changed (first opening, category, Select,
     Answer Names) and the cascade plays as before */
- /* Progressions only, and only above eleven selected: the approved
-    two-per-row answer cards. Eleven or fewer keep the full-width
-    cards exactly as they were */
- var progCompact=state.cat==="progressions"&&
-  state.selected.progressions.length>11;
+ /* Progressions only, and only above eleven answers
+    (marked tensions count, each is an answer): the
+    approved two-per-row answer cards. Eleven or fewer
+    keep the full-width cards exactly as they were */
+ var variants=answerVariants();
+ var progCompact=state.cat==="progressions"&&variants.length>11;
  a.className="answers"+(state.cat==="progressions"?" prog":"")+
   (progCompact?" prog-compact":"")+(still?" still":"");
- state.selected[state.cat].forEach(function(idx,i){
-  var item=DATA[state.cat].items[idx];
+ variants.forEach(function(variant,i){
+  var idx=variant.idx,item=DATA[state.cat].items[idx];
   var b=document.createElement("div");
   var isProg=state.cat==="progressions";
   b.className="ans mode-"+(isProg?state.progNaming:state.naming)+(isProg?" prog":"");
@@ -17224,24 +17495,27 @@ function renderAnswers(still){
    if(longestLine>=8||(longestLine>=7&&item[1].length>=7))
     b.className+=" longname";
   }
-  if(state.answered&&state.question&&idx===state.question.idx)b.className+=" correct";
-  b.dataset.idx=idx;
+  if(state.answered&&state.question&&sameVariant(variant,state.question))b.className+=" correct";
+  b.dataset.idx=idx;b.dataset.tension=variant.tension||"";
   b.style.setProperty("--d",Math.min(i*26,260)+"ms");
   var choose=document.createElement("button");
   choose.className="anschoose";
-  choose.innerHTML=mainLabelHTML(state.cat,item);
-  choose.setAttribute("aria-label","Answer "+item[0]+" ("+item[1]+")");
-  choose.onclick=function(){answer(idx,b);};
+  var names=isProg?progVariantNames(idx,variant.tension):null;
+  choose.innerHTML=mainLabelHTML(state.cat,item,idx,variant.tension);
+  choose.setAttribute("aria-label","Answer "+
+   (names?names.roman:item[0])+" ("+(names?names.numbers:item[1])+")");
+  choose.onclick=function(){answer(idx,variant.tension,b);};
   /* the mockup's tag pill is the speaker: tapping it hears the item,
      tapping the name answers, never the other way round. In "both"
      the pill also carries the short form; otherwise it is just
      the speaker, since the short form is already on the card. */
   var play=document.createElement("button");
   play.className="ansplay";
-  play.innerHTML=SPEAKER_ICON+((isProg?state.progNaming:state.naming)==="both"?"<span>"+item[1]+"</span>":"");
-  play.setAttribute("aria-label","Hear "+item[0]);
+  play.innerHTML=SPEAKER_ICON+((isProg?state.progNaming:state.naming)==="both"?"<span>"+(names?names.numbers:item[1])+"</span>":"");
+  play.setAttribute("aria-label","Hear "+(names?names.roman:item[0]));
   play.title="Hear it";
-  play.onclick=function(e){e.stopPropagation();previewItem(idx,b);};
+  play.onclick=function(e){e.stopPropagation();
+   analyticsEvent("button-answer-play");previewItem(idx,b,variant.tension);};
   b.appendChild(choose);b.appendChild(play);
   /* the answer card carries the label overlay on its
      choosing side only, never on the speaker pill: the
@@ -17279,6 +17553,7 @@ segWire("dirSeg","dir",function(v){
  /* a direction change mid-countdown needs no stop and start:
     the countdown keeps running and Replay / the next question
     already play in the new direction */
+ if(state.dir!==v)analyticsEvent("button-direction-"+v);
  state.dir=v;
 });
 Array.prototype.forEach.call($("dirSeg").children,function(b){
@@ -17417,6 +17692,7 @@ function playTimerAnim(){
 function setTimer(v){
  cancelNextCountdown();
  var wasCounting=countdownActive&&state.question&&!state.answered&&state.played;
+ if(state.timer!==v)analyticsEvent("button-timer-"+(v>0?v:"off"));
  state.timer=v;savePrefs();stopTimer();syncTimer();playTimerAnim();
  /* changing the seconds mid-countdown takes effect at once, on
     this question, with no stop and start: the countdown simply
@@ -17554,6 +17830,8 @@ function openAutoPop(){
 }
 function setAutoNext(v){
  if(v>0)autoLast=v;
+ if(state.autoNext!==v)
+  analyticsEvent("button-auto-next-"+(v>0?v:"off"));
  state.autoNext=v;savePrefs();syncAutoBtn();
  if(nextActive){
   if(v<=0)cancelNextCountdown();
@@ -17573,6 +17851,7 @@ $("autoBtn").onclick=function(){
     used; the choices open only on a press while it is
     already on */
  if(state.autoNext<=0){closeAutoPop();setAutoNext(autoLast);return;}
+ analyticsEvent("button-auto-next-choices");
  var pop=$("autoPop");
  if(pop.classList.contains("open")&&!pop.classList.contains("closing"))
   closeAutoPop();
@@ -17881,10 +18160,13 @@ selSpeedEl.addEventListener("input",function(){syncSpeed(selSpeedEl);});
   else if(e.key==="End")v=2;
   if(v===null)return;
   e.preventDefault();
+  var oldSpeed=state.speed;
   state.speed=Math.min(2,Math.max(0.1,Math.round(v*10)/10));
   sliderDetent(state.speed===1||state.speed===0.5||state.speed===1.5||
    state.speed===0.1||state.speed===2);
   syncSpeed();savePrefs();
+  if(state.speed!==oldSpeed)
+   analyticsEvent("button-speed-"+state.speed.toFixed(1));
  });
 });
 syncSpeed();
@@ -17920,6 +18202,7 @@ makeThumbOnlySlider(selSpeedEl,46);
   state.speed=1;
   sliderDetent(true);
   syncSpeed();savePrefs();
+  analyticsEvent("button-speed-1.0");
   showSpeedVal();hideSpeedValSoon();
  });
  wrap.addEventListener("pointercancel",function(){
@@ -18062,6 +18345,7 @@ document.body.classList.toggle("no-haptic",!vibrateOn);
 $("muteToggle").onclick=function(e){
  e.stopPropagation();haptic(false);
  clickMuted=!clickMuted;savePrefs();
+ analyticsEvent("button-click-sound-"+(clickMuted?"off":"on"));
  $("muteState").textContent=t(clickMuted?"Off":"On");
  $("muteIcon").innerHTML=clickMuted?ICON_MUTE:ICON_SOUND;
  $("muteToggle").setAttribute("aria-pressed",clickMuted);
@@ -18071,6 +18355,7 @@ $("muteToggle").onclick=function(e){
 $("vibToggle").onclick=function(e){
  e.stopPropagation();
  vibrateOn=!vibrateOn;savePrefs();
+ analyticsEvent("button-vibration-"+(vibrateOn?"on":"off"));
  $("vibState").textContent=t(vibrateOn?"On":"Off");
  $("vibToggle").setAttribute("aria-pressed",vibrateOn);
  $("vibToggle").classList.toggle("off",!vibrateOn);
@@ -18245,6 +18530,7 @@ $("volPill").onclick=function(e){
     click sound, muted and silent-over-music exactly as
     everywhere else */
  clickSound();
+ analyticsEvent("button-volume-toggle");
  toggleVolPop();
 };
 $("volPop").onclick=function(e){e.stopPropagation();};
@@ -18393,7 +18679,7 @@ function closeSheets(where,point){
     exercise behind it always has something to ask; a refused
     exit pops the warning up where it was tried (Avior,
     2026-12-29), never by staying open in silence */
- if($("selectSheet").classList.contains("on")&&state.selected[state.cat].length<2){
+ if($("selectSheet").classList.contains("on")&&answerCount()<2){
   emphasizeSelectWarn(where,point);return;}
  hideSelectWarn();
  /* leaving Settings fades the instrument preview
@@ -18496,9 +18782,8 @@ function updateSelFold(){
  var sheet=$("selectSheet"),head=$("selFoldHead"),
   list=$("selList");
  if(!sheet||!head||!list)return;
- if(reducedMotion()||!selFoldParts||!selFoldRange){
-  selFoldClearAll();return;
- }
+ /* no fold: nothing is rewritten on a scroll frame */
+ if(!selFoldRange||!selFoldParts)return;
  var s=sheet.scrollTop;
  if(s===selFoldAppliedS)return;
  selFoldAppliedS=s;
@@ -18576,6 +18861,13 @@ function measureSelFold(){
  var sheet=$("selectSheet"),head=$("selFoldHead"),
   spacer=$("selFoldSpacer");
  if(!sheet||!head||!spacer)return;
+ /* plain scroll, no fold (Avior, 2026-12-31, the
+    dancing sheet): measure nothing and rewrite
+    nothing while scrolling, so the head and the
+    cards move as one piece at the finger's speed */
+ spacer.style.height="0px";selFoldRange=0;
+ selFoldParts=null;selFoldHeadPart=null;
+ selFoldClearAll();return;
  if(reducedMotion()){
   spacer.style.height="0px";selFoldRange=0;
   selFoldClearAll();return;
@@ -18661,7 +18953,13 @@ function selFoldTick(){
  if(selFoldStable<3)
   selFoldRAF=requestAnimationFrame(selFoldTick);
 }
-function selFoldWake(){
+function selFoldWake(e){
+ /* a finger on the sheet takes the scroll back from
+    a chip jump, so the orange chip tracks the finger
+    again from that moment */
+ if(e&&e.type==="pointerdown"&&
+    typeof progScrollTarget!=="undefined")
+  progScrollTarget=null;
  if(!selFoldRAF&&window.requestAnimationFrame){
   selFoldStable=0;
   selFoldRAF=requestAnimationFrame(selFoldTick);
@@ -18703,7 +19001,7 @@ $("overlay").onclick=function(e){closeSheets("point",{x:e.clientX,y:e.clientY});
    does nothing (keyboard activation, detail 0, still works) */
 $("selectBar").onclick=function(e){
  if(e.detail>0&&!(e.target.closest&&e.target.closest(".seldialwrap")))return;
- clickSound();openSelect();
+ clickSound();analyticsEvent("button-select-open");openSelect();
 };
 $("closeSelectX").onclick=function(){clickSound();closeSheets("x");};
 /* the greyed Done lets the tap through to its wrap, so trying
@@ -18712,7 +19010,7 @@ $("closeSelectX").onclick=function(){clickSound();closeSheets("x");};
 document.querySelector("#selectSheet .seldonewrap")
  .addEventListener("click",function(){
   if($("selectSheet").classList.contains("on")&&
-   state.selected[state.cat].length<2)emphasizeSelectWarn("done");
+   answerCount()<2)emphasizeSelectWarn("done");
  });
 /* pull a sheet down from its top to close it: the sheet
    follows the finger, the dim behind it fades with the
@@ -18813,8 +19111,7 @@ function bulkSelect(all){
  var total=DATA[state.cat].items.length,sel=state.selected[state.cat].length;
  $("selectSheetCount").textContent=sel+" of "+total;
  renderSelTools();
- $("selectWarn").classList.toggle("on",sel<2);if(sel>=2)hideSelectWarn();
- $("closeSelect").disabled=sel<2;
+ syncSelectValidity();
  renderSelectBar();updateProgGroupCounts();newQuestion(false);
 }
 $("selectAll").onclick=function(){bulkSelect(true);};
@@ -18847,6 +19144,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-namepanel]"),funct
  b.onclick=function(){
   if(namePanel===b.dataset.namepanel)return;
   clickSound();haptic(false);
+  analyticsEvent("button-answer-names-tab-"+b.dataset.namepanel);
   showNamePanel(b.dataset.namepanel);
  };
 });
@@ -18876,6 +19174,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-timepanel]"),funct
  b.onclick=function(){
   if(timePanel===b.dataset.timepanel)return;
   clickSound();haptic(false);
+  analyticsEvent("button-time-tab-"+b.dataset.timepanel);
   showTimePanel(b.dataset.timepanel);
  };
 });
@@ -18885,6 +19184,8 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-timepanel]"),funct
 Array.prototype.forEach.call(document.querySelectorAll("[data-example-play]"),function(b){
  b.onclick=function(e){
   e.stopPropagation();
+  analyticsEvent("button-answer-names-example-play"+
+   (b.getAttribute("data-example-play")?"-prog":""));
   previewExample(b.closest(".ans"),b.getAttribute("data-example-play"));
  };
 });
@@ -18896,6 +19197,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-prognaming]"),func
  b.onclick=function(){
   clickSound();haptic(false);
   if(state.progNaming===b.dataset.prognaming)return;
+  analyticsEvent("button-prog-answer-names-"+b.dataset.prognaming);
   state.progNaming=b.dataset.prognaming;savePrefs();
   renderSheet();renderAnswers();renderSelectSheet();
  };
@@ -18908,6 +19210,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-naming]"),function
  b.onclick=function(){
   clickSound();haptic(false);
   if(state.naming===b.dataset.naming)return;
+  analyticsEvent("button-answer-names-"+b.dataset.naming);
   state.naming=b.dataset.naming;savePrefs();
   renderSheet();renderAnswers();renderSelectSheet();
  };
@@ -18926,6 +19229,7 @@ var instrumentPreviewVoices=[];
 function previewInstrument(){
  if(playback||playbackPending)return;
  unlockAudio();
+ if(leftApp||document.hidden)return;
  var t=AC.currentTime+(cutPreviewVoices(0.04)?0.07:0.02);
  [60].forEach(function(m,i){
   /* the choosing preview alone sits 2dB under the
@@ -18966,6 +19270,7 @@ Array.prototype.forEach.call(document.querySelectorAll("#instrumentSeg button"),
     hand through the overlay and chooses nothing */
  b.onclick=function(){
   var key=b.dataset.instrument;
+  if(state.instrument!==key)analyticsEvent("button-instrument-"+key);
   state.instrument=key;savePrefs();renderSheet();
   haptic(false);
   unlockAudio();
@@ -19023,7 +19328,7 @@ function renderSheet(){
  var weak=Object.keys(state.weak).sort(function(a,b){return state.weak[b]-state.weak[a];}).slice(0,6);
  $("weakList").innerHTML=weak.length?weak.map(function(k){
    var parts=k.split(":");
-   return "<div class='weakrow'><span>"+t(DATA[parts[0]].label)+": <b>"+displayPlain(parts[0],DATA[parts[0]].items[+parts[1]])+"</b></span><span class='weakcount'>"+t("missed")+" "+state.weak[k]+"×</span></div>";
+   return "<div class='weakrow'><span>"+t(DATA[parts[0]].label)+": <b>"+displayPlain(parts[0],DATA[parts[0]].items[+parts[1]],+parts[1],parts[2]||null)+"</b></span><span class='weakcount'>"+t("missed")+" "+state.weak[k]+"×</span></div>";
   }).join(""):t("No weak spots yet. Play a few rounds and the ones you miss will show up here.");
 }
 
@@ -19161,7 +19466,8 @@ var chordFilter=-1;
 /* the style the list is in right now: its chip is the orange
    one. Pressing a chip sets it at once; scrolling the list
    by finger moves it to whichever style is at the top */
-var progCurrentGroup=0,progScrollTarget=null,progScrollUntil=0;
+var progCurrentGroup=0,progScrollTarget=null,progScrollUntil=0,
+ progScrollToken=0;
 function paintProgChips(){
  if(state.cat!=="progressions")return;
  PROG_GROUPS.forEach(function(g,gi){
@@ -19299,9 +19605,7 @@ function toggleProgGroup(gi){
   sel=state.selected.progressions.length;
  $("selectSheetCount").textContent=sel+" of "+total;
  renderSelTools();
- $("selectWarn").classList.toggle("on",sel<2);
- if(sel>=2)hideSelectWarn();
- $("closeSelect").disabled=sel<2;
+ syncSelectValidity();
  renderSelectBar();updateProgGroupCounts();newQuestion(false);
 }
 /* the small circle on a Chords chip's corner, exactly as
@@ -19352,9 +19656,7 @@ function toggleChordGroup(gi){
   sel=state.selected.chords.length;
  $("selectSheetCount").textContent=sel+" of "+total;
  renderSelTools();
- $("selectWarn").classList.toggle("on",sel<2);
- if(sel>=2)hideSelectWarn();
- $("closeSelect").disabled=sel<2;
+ syncSelectValidity();
  renderSelectBar();updateChordGroupCounts();newQuestion(false);
 }
 /* the style chips above the list: all four styles visible at
@@ -19378,8 +19680,17 @@ function renderProgGroupNav(){
   var sheet=$("selectSheet");
   sheet.classList.toggle("stuck",sheet.scrollTop>4);
   if(progScrollTarget!==null){
-   if(Math.abs(sheet.scrollTop-progScrollTarget)<2||
-      performance.now()>progScrollUntil)progScrollTarget=null;
+   /* arrived: the tapped chip stays the orange one.
+      Syncing here flipped Blues to Classical, because
+      the Blues jump lands at the very bottom and the
+      bottom counts as the last style (Avior,
+      2026-12-31); the next finger scroll syncs again */
+   if(Math.abs(sheet.scrollTop-progScrollTarget)<2)
+    return; /* the target stands until a finger
+    touches the sheet, so a settling scroll event
+    after arrival cannot sync the chip away */
+   if(performance.now()>progScrollUntil)
+    progScrollTarget=null;
    else return;
   }
   syncProgCurrentFromScroll();
@@ -19396,11 +19707,13 @@ function renderProgGroupNav(){
   var badge=chip.querySelector(".progchipcheck");
   badge.onclick=function(e){
    e.stopPropagation();e.preventDefault();
+   analyticsEvent("button-select-group-all");
    toggleProgGroup(gi);
   };
   badge.onkeydown=function(e){
    if(e.key==="Enter"||e.key===" "){
     e.stopPropagation();e.preventDefault();
+    analyticsEvent("button-select-group-all");
     toggleProgGroup(gi);
    }
   };
@@ -19438,7 +19751,21 @@ function renderProgGroupNav(){
    top=Math.max(0,Math.min(top,sheet.scrollHeight-sheet.clientHeight));
    if(Math.abs(top-sheet.scrollTop)<2)return;
    progScrollTarget=top;progScrollUntil=performance.now()+1100;
-   sheet.scrollTo({top:top,behavior:reducedMotion()?"auto":"smooth"});
+   /* the jump waits one beat (Avior, 2026-12-31:
+      tapping Blues did not jump): the chip's haptic
+      label activates its switch right after this click
+      and the browser scrolls that switch into view,
+      which cancelled a scroll started inside the click
+      before it moved a pixel. Starting the same scroll
+      just after the activation leaves nothing to
+      cancel it, and the tick under the finger stays */
+   var token=++progScrollToken;
+   setTimeout(function(){
+    if(token!==progScrollToken)return;
+    if(!$("selectSheet").classList.contains("on"))return;
+    progScrollUntil=performance.now()+3000;
+    sheet.scrollTo({top:top,behavior:reducedMotion()?"auto":"smooth"});
+   },0);
   };
   nav.appendChild(chip);
  });
@@ -19469,11 +19796,13 @@ function renderChordGroupNav(){
   var badge=chip.querySelector(".progchipcheck");
   badge.onclick=function(e){
    e.stopPropagation();e.preventDefault();
+   analyticsEvent("button-select-group-all");
    toggleChordGroup(gi);
   };
   badge.onkeydown=function(e){
    if(e.key==="Enter"||e.key===" "){
     e.stopPropagation();e.preventDefault();
+    analyticsEvent("button-select-group-all");
     toggleChordGroup(gi);
    }
   };
@@ -19508,6 +19837,19 @@ function renderSelTools(){
  $("selectNone").classList.toggle("on",none);
  $("selectNone").setAttribute("aria-pressed",none);
 }
+/* practice needs two answers, not two ticked rows:
+   in Progressions a marked tension is an answer, so
+   the warning and Done follow the answer count, and
+   one ticked progression with two marked tensions
+   leaves freely. Every other category counts its
+   ticked rows exactly as before */
+function syncSelectValidity(){
+ var enough=answerCount()>=2;
+ $("selectWarn").classList.toggle("on",!enough);
+ if(enough)hideSelectWarn();
+ $("closeSelect").disabled=!enough;
+ return enough;
+}
 /* marking a dominant tension under a Jazz progression:
    one or more stay marked, and the last marked one
    cannot be unmarked — there is always a dominant to
@@ -19539,6 +19881,9 @@ function toggleProgTension(idx,key,chip){
   chip.classList.toggle("on",on);
   chip.setAttribute("aria-pressed",on);
  }
+ /* marking a second tension can be what makes two
+    answers, and unmarking can take it away again */
+ syncSelectValidity();
  newQuestion(false);
 }
 function renderSelectSheet(){
@@ -19547,8 +19892,7 @@ function renderSelectSheet(){
  $("selectTitle").textContent=t("Select")+" "+t(DATA[state.cat].label);
  $("selectSub").textContent=t("Choose which one you want to practice.");
  $("selectSheetCount").textContent=sel+" of "+total;
- $("selectWarn").classList.toggle("on",sel<2);if(sel>=2)hideSelectWarn();
- $("closeSelect").disabled=sel<2;
+ syncSelectValidity();
  renderProgGroupNav();
  var list=$("selList");list.innerHTML="";
  list.className="sellist cat-"+state.cat+
@@ -19587,7 +19931,7 @@ function renderSelectSheet(){
   if(entry.tensionNote){
    var note=document.createElement("div");
    note.className="selgroupnote";
-   note.textContent=t("Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.");
+   note.textContent=t("Dominant tensions: mark one or more. Each marked tension is its own answer.");
    list.appendChild(note);
    return;
   }
@@ -19643,6 +19987,7 @@ function renderSelectSheet(){
     chip.onclick=function(e){
      e.stopPropagation();e.preventDefault();
      if(dragged){dragged=false;return;}
+     analyticsEvent("button-prog-tension");
      toggleProgTension(idx,tn.key,chip);
     };
     addHapticOverlay(chip);
@@ -19655,6 +20000,7 @@ function renderSelectSheet(){
   play.setAttribute("aria-label","Hear "+item[0]);play.title="Hear it";
   play.onclick=function(e){e.stopPropagation();
    if(dragged){dragged=false;return;}
+   analyticsEvent("button-select-play");
    playCircleAnim(play);previewItem(idx,row);};
   row.appendChild(play);
   /* the switch covers the whole row; the speaker pill sits
@@ -19663,6 +20009,7 @@ function renderSelectSheet(){
   addHapticOverlay(row);
   row.onclick=function(){
    if(dragged){dragged=false;return;}
+   analyticsEvent("button-select-item");
    var arr=state.selected[state.cat],pos=arr.indexOf(idx);
    if(pos>=0)arr.splice(pos,1);
    else{arr.push(idx);arr.sort(function(x,y){return x-y;});}
@@ -19688,8 +20035,7 @@ function renderSelectSheet(){
    if(!nowOn&&check)playCircleAnim(check);
    $("selectSheetCount").textContent=arr.length+" of "+total;
    renderSelTools();
-   $("selectWarn").classList.toggle("on",arr.length<2);if(arr.length>=2)hideSelectWarn();
-   $("closeSelect").disabled=arr.length<2;
+   syncSelectValidity();
    renderSelectBar();updateProgGroupCounts();newQuestion(false);
   };
   list.appendChild(row);
@@ -19966,7 +20312,7 @@ es:{
  "Tap again to reset":"Toca otra vez para restablecer","Back to defaults ✓":"Restablecido ✓",
  "Done":"Listo","Select All":"Todo","None":"Ninguno",
  "Choose which one you want to practice.":"Elige cuáles quieres practicar.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tensiones de la dominante: marca una o más y cada ejercicio sortea una. La respuesta sigue siendo la progresión.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Tensiones de la dominante: marca una o más. Cada tensión marcada es una respuesta propia.",
  "Dominant tensions":"Tensiones de la dominante",
  "Pick at least 2 to practice":"Elige al menos 2 para practicar",
  "LANGUAGE":"IDIOMA","Choose the language of the app.":"Elige el idioma de la app.",
@@ -20022,7 +20368,7 @@ pt:{
  "Tap again to reset":"Toque de novo para restaurar","Back to defaults ✓":"Restaurado ✓",
  "Done":"Pronto","Select All":"Tudo","None":"Nenhum",
  "Choose which one you want to practice.":"Escolha quais você quer praticar.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tensões da dominante: marque uma ou mais e cada exercício sorteia uma. A resposta continua sendo a progressão.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Tensões da dominante: marque uma ou mais. Cada tensão marcada é uma resposta própria.",
  "Dominant tensions":"Tensões da dominante",
  "Pick at least 2 to practice":"Escolha pelo menos 2 para praticar",
  "LANGUAGE":"IDIOMA","Choose the language of the app.":"Escolha o idioma do app.",
@@ -20078,7 +20424,7 @@ he:{
  "Tap again to reset":"לחצו שוב לאיפוס","Back to defaults ✓":"חזר לברירת מחדל ✓",
  "Done":"סיום","Select All":"הכול","None":"כלום",
  "Choose which one you want to practice.":"בחרו מה לתרגל.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"טנשנים על הדומיננטה: סמנו אחד או יותר, וכל תרגיל מגריל אחד מהם. התשובה נשארת המהלך.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"טנשנים על הדומיננטה: סמנו אחד או יותר. כל טנשן מסומן הוא תשובה נפרדת.",
  "Dominant tensions":"טנשנים על הדומיננטה",
  "Pick at least 2 to practice":"בחרו לפחות 2 לתרגול",
  "LANGUAGE":"שפה","Choose the language of the app.":"בחרו את שפת האפליקציה.",
@@ -20134,7 +20480,7 @@ fr:{
  "Tap again to reset":"Touchez encore pour réinitialiser","Back to defaults ✓":"Réinitialisé ✓",
  "Done":"Terminé","Select All":"Tout","None":"Aucun",
  "Choose which one you want to practice.":"Choisissez ceux que vous voulez travailler.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tensions de la dominante : cochez-en une ou plusieurs, chaque exercice en tire une. La réponse reste la progression.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Tensions de la dominante : cochez-en une ou plusieurs. Chaque tension cochée est une réponse à part.",
  "Dominant tensions":"Tensions de la dominante",
  "Pick at least 2 to practice":"Choisissez-en au moins 2",
  "LANGUAGE":"LANGUE","Choose the language of the app.":"Choisissez la langue de l'app.",
@@ -20190,7 +20536,7 @@ de:{
  "Tap again to reset":"Nochmal tippen zum Zurücksetzen","Back to defaults ✓":"Zurückgesetzt ✓",
  "Done":"Fertig","Select All":"Alle","None":"Keine",
  "Choose which one you want to practice.":"Wähle, welche du üben willst.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Dominant-Tensions: eine oder mehrere markieren, jede Übung zieht eine davon. Die Antwort bleibt die Progression.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Dominant-Tensions: eine oder mehrere markieren. Jede markierte Tension ist eine eigene Antwort.",
  "Dominant tensions":"Dominant-Tensions",
  "Pick at least 2 to practice":"Wähle mindestens 2",
  "LANGUAGE":"SPRACHE","Choose the language of the app.":"Wähle die Sprache der App.",
@@ -20246,7 +20592,7 @@ it:{
  "Tap again to reset":"Tocca ancora per ripristinare","Back to defaults ✓":"Ripristinato ✓",
  "Done":"Fatto","Select All":"Tutto","None":"Nessuno",
  "Choose which one you want to practice.":"Scegli quali vuoi esercitare.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tensioni della dominante: segnone una o più e ogni esercizio ne estrae una. La risposta resta la progressione.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Tensioni della dominante: segnone una o più. Ogni tensione segnata è una risposta a sé.",
  "Dominant tensions":"Tensioni della dominante",
  "Pick at least 2 to practice":"Scegline almeno 2",
  "LANGUAGE":"LINGUA","Choose the language of the app.":"Scegli la lingua dell'app.",
@@ -20302,7 +20648,7 @@ ru:{
  "Tap again to reset":"Нажмите ещё раз для сброса","Back to defaults ✓":"Сброшено ✓",
  "Done":"Готово","Select All":"Все","None":"Ничего",
  "Choose which one you want to practice.":"Выберите, что практиковать.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Теншены доминанты: отметьте один или несколько, и каждое упражнение выберет один из них. Ответом остаётся прогрессия.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Теншены доминанты: отметьте один или несколько. Каждый отмеченный теншен — отдельный ответ.",
  "Dominant tensions":"Теншены доминанты",
  "Pick at least 2 to practice":"Выберите хотя бы 2",
  "LANGUAGE":"ЯЗЫК","Choose the language of the app.":"Выберите язык приложения.",
@@ -20358,7 +20704,7 @@ ar:{
  "Tap again to reset":"اضغط مرة أخرى للإعادة","Back to defaults ✓":"تمت الإعادة ✓",
  "Done":"تم","Select All":"الكل","None":"لا شيء",
  "Choose which one you want to practice.":"اختر ما تريد التمرّن عليه.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"توترات الدومينانت: حدّد واحدًا أو أكثر، وكل تمرين يسحب واحدًا منها. تبقى الإجابة هي التتابع.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"توترات الدومينانت: حدّد واحدًا أو أكثر. كل توتر محدد إجابة مستقلة.",
  "Dominant tensions":"توترات الدومينانت",
  "Pick at least 2 to practice":"اختر 2 على الأقل",
  "LANGUAGE":"اللغة","Choose the language of the app.":"اختر لغة التطبيق.",
@@ -20414,7 +20760,7 @@ nl:{
  "Tap again to reset":"Tik nogmaals om te resetten","Back to defaults ✓":"Gereset ✓",
  "Done":"Klaar","Select All":"Alles","None":"Geen",
  "Choose which one you want to practice.":"Kies welke je wilt oefenen.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Dominant-tensions: markeer er een of meer, en elke oefening trekt er een. Het antwoord blijft de progressie.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Dominant-tensions: markeer er een of meer. Elke gemarkeerde tension is een eigen antwoord.",
  "Dominant tensions":"Dominant-tensions",
  "Pick at least 2 to practice":"Kies er minstens 2 om te oefenen",
  "LANGUAGE":"TAAL","Choose the language of the app.":"Kies de taal van de app.",
@@ -20470,7 +20816,7 @@ ja:{
  "Tap again to reset":"もう一度タップしてリセット","Back to defaults ✓":"リセット済み ✓",
  "Done":"完了","Select All":"すべて","None":"なし",
  "Choose which one you want to practice.":"練習したいものを選んでください。",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"ドミナントのテンション：1つ以上選ぶと、練習ごとにその中から1つが選ばれます。答えはコード進行のままです。",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"ドミナントのテンション：1つ以上選んでください。選んだテンションごとに答えが分かれます。",
  "Dominant tensions":"ドミナントのテンション",
  "Pick at least 2 to practice":"練習するものを2つ以上選んで",
  "LANGUAGE":"言語","Choose the language of the app.":"アプリの言語を選んでください。",
@@ -20526,7 +20872,7 @@ ko:{
  "Tap again to reset":"다시 눌러 재설정","Back to defaults ✓":"재설정 완료 ✓",
  "Done":"완료","Select All":"모두","None":"없음",
  "Choose which one you want to practice.":"연습할 것을 선택하세요.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"도미넌트 텐션: 하나 이상 표시하면 연습마다 그중 하나가 뽑힙니다. 답은 코드 진행 그대로입니다.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"도미넌트 텐션: 하나 이상 표시하세요. 표시한 텐션마다 답이 따로 있습니다.",
  "Dominant tensions":"도미넌트 텐션",
  "Pick at least 2 to practice":"연습할 것을 2개 이상 선택하세요",
  "LANGUAGE":"언어","Choose the language of the app.":"앱 언어를 선택하세요.",
@@ -20582,7 +20928,7 @@ zh:{
  "Tap again to reset":"再点一次恢复","Back to defaults ✓":"已恢复 ✓",
  "Done":"完成","Select All":"全部","None":"无",
  "Choose which one you want to practice.":"选择你想练习的。",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"属和弦张力音：标记一个或多个，每次练习会从中抽取一个。答案仍是和弦进行。",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"属和弦张力音：标记一个或多个。每个标记的张力音都是一个独立答案。",
  "Dominant tensions":"属和弦张力音",
  "Pick at least 2 to practice":"至少选2个来练习",
  "LANGUAGE":"语言","Choose the language of the app.":"选择应用的语言。",
@@ -20638,7 +20984,7 @@ tr:{
  "Tap again to reset":"Sıfırlamak için tekrar dokun","Back to defaults ✓":"Sıfırlandı ✓",
  "Done":"Bitti","Select All":"Hepsi","None":"Hiçbiri",
  "Choose which one you want to practice.":"Hangilerini çalışmak istediğini seç.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Dominant tansiyonları: bir veya daha fazlasını işaretleyin, her egzersiz birini çeker. Cevap yine progresyon olur.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Dominant tansiyonları: bir veya daha fazlasını işaretleyin. İşaretlenen her tansiyon ayrı bir cevaptır.",
  "Dominant tensions":"Dominant tansiyonları",
  "Pick at least 2 to practice":"Çalışmak için en az 2 seç",
  "LANGUAGE":"DİL","Choose the language of the app.":"Uygulamanın dilini seç.",
@@ -20667,7 +21013,7 @@ pl:{
  "CHOOSE THE PROGRESSION":"WYBIERZ PROGRESJĘ","CHOOSE THE SCALE":"WYBIERZ GAMĘ","CLICK SOUND":"DŹWIĘK KLIKU",
  "CORRECT":"POPRAWNE","Choose the instrument you hear in every exercise. Tap one to hear it.":"Wybierz instrument, który słyszysz w każdym ćwiczeniu. Dotknij, aby go usłyszeć.","Choose the language of the app.":"Wybierz język aplikacji.",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"Wybierz sekundy dla każdego z czterech przycisków, od 1 do 30.","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"Wybierz sekundy dla każdego z czterech przycisków timera, od 2 do 30.","Choose which one you want to practice.":"Wybierz, które chcesz ćwiczyć.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Napięcia dominanty: zaznacz jedno lub więcej, a każde ćwiczenie wylosuje jedno z nich. Odpowiedzią pozostaje progresja.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Napięcia dominanty: zaznacz jedno lub więcej. Każde zaznaczone napięcie to osobna odpowiedź.",
  "Dominant tensions":"Napięcia dominanty",
  "Chords":"Akordy","Chords & Intervals":"Akordy i interwały","Click":"Klik",
  "Correct! 🎉 Streak":"Dobrze! 🎉 Seria","DAILY GOAL":"CEL DZIENNY","DAILY ROUTINE":"CODZIENNA RUTYNA",
@@ -20708,7 +21054,7 @@ uk:{
  "CHOOSE THE PROGRESSION":"ОБЕРІТЬ ПРОГРЕСІЮ","CHOOSE THE SCALE":"ОБЕРІТЬ ГАМУ","CLICK SOUND":"ЗВУК КЛІКУ",
  "CORRECT":"ПРАВИЛЬНО","Choose the instrument you hear in every exercise. Tap one to hear it.":"Оберіть інструмент, який чуєте в кожній вправі. Торкніться, щоб почути.","Choose the language of the app.":"Оберіть мову застосунку.",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"Оберіть секунди для кожної з чотирьох кнопок, від 1 до 30.","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"Оберіть секунди для кожної з чотирьох кнопок таймера, від 2 до 30.","Choose which one you want to practice.":"Оберіть, які хочете тренувати.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Теншени домінанти: позначте один або кілька, і кожна вправа вибере один із них. Відповіддю лишається прогресія.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Теншени домінанти: позначте один або кілька. Кожен позначений теншен — окрема відповідь.",
  "Dominant tensions":"Теншени домінанти",
  "Chords":"Акорди","Chords & Intervals":"Акорди та інтервали","Click":"Клік",
  "Correct! 🎉 Streak":"Правильно! 🎉 Серія","DAILY GOAL":"ЩОДЕННА ЦІЛЬ","DAILY ROUTINE":"ЩОДЕННА РУТИНА",
@@ -20749,7 +21095,7 @@ el:{
  "CHOOSE THE PROGRESSION":"ΔΙΑΛΕΞΕ ΤΗΝ ΑΚΟΛΟΥΘΙΑ","CHOOSE THE SCALE":"ΔΙΑΛΕΞΕ ΤΗΝ ΚΛΙΜΑΚΑ","CLICK SOUND":"ΗΧΟΣ ΚΛΙΚ",
  "CORRECT":"ΣΩΣΤΕΣ","Choose the instrument you hear in every exercise. Tap one to hear it.":"Διάλεξε το όργανο που ακούς σε κάθε άσκηση. Πάτα το για να το ακούσεις.","Choose the language of the app.":"Διάλεξε τη γλώσσα της εφαρμογής.",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"Διάλεξε τα δευτερόλεπτα για καθένα από τα τέσσερα κουμπιά, από 1 έως 30.","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"Διάλεξε τα δευτερόλεπτα για καθένα από τα τέσσερα κουμπιά, από 2 έως 30.","Choose which one you want to practice.":"Διάλεξε ποια θέλεις να εξασκήσεις.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Τάσεις της δεσπόζουσας: σημειώστε μία ή περισσότερες και κάθε άσκηση θα επιλέξει μία. Η απάντηση παραμένει η ακολουθία.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Τάσεις της δεσπόζουσας: σημειώστε μία ή περισσότερες. Κάθε σημειωμένη τάση είναι ξεχωριστή απάντηση.",
  "Dominant tensions":"Τάσεις της δεσπόζουσας",
  "Chords":"Συγχορδίες","Chords & Intervals":"Συγχορδίες & διαστήματα","Click":"Κλικ",
  "Correct! 🎉 Streak":"Σωστό! 🎉 Σερί","DAILY GOAL":"ΗΜΕΡΗΣΙΟΣ ΣΤΟΧΟΣ","DAILY ROUTINE":"ΚΑΘΗΜΕΡΙΝΗ ΡΟΥΤΙΝΑ",
@@ -20790,7 +21136,7 @@ hi:{
  "CHOOSE THE PROGRESSION":"प्रोग्रेशन चुनें","CHOOSE THE SCALE":"स्केल चुनें","CLICK SOUND":"क्लिक की आवाज़",
  "CORRECT":"सही","Choose the instrument you hear in every exercise. Tap one to hear it.":"वह वाद्य चुनें जो हर अभ्यास में सुनाई दे। सुनने के लिए दबाएँ।","Choose the language of the app.":"ऐप की भाषा चुनें।",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"चारों बटनों के सेकंड चुनें, 1 से 30 तक।","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"चारों टाइमर बटनों के सेकंड चुनें, 2 से 30 तक।","Choose which one you want to practice.":"चुनें किनका अभ्यास करना है।",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"डॉमिनेंट टेंशन: एक या अधिक चुनें, और हर अभ्यास उनमें से एक चुनेगा। उत्तर प्रोग्रेशन ही रहेगा।",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"डॉमिनेंट टेंशन: एक या अधिक चुनें। हर चुना हुआ टेंशन अलग उत्तर है।",
  "Dominant tensions":"डॉमिनेंट टेंशन",
  "Chords":"कॉर्ड","Chords & Intervals":"कॉर्ड और अंतराल","Click":"क्लिक",
  "Correct! 🎉 Streak":"सही! 🎉 लगातार","DAILY GOAL":"रोज़ का लक्ष्य","DAILY ROUTINE":"रोज़ का रूटीन",
@@ -20831,7 +21177,7 @@ id:{
  "CHOOSE THE PROGRESSION":"PILIH PROGRESINYA","CHOOSE THE SCALE":"PILIH TANGGA NADANYA","CLICK SOUND":"SUARA KLIK",
  "CORRECT":"BENAR","Choose the instrument you hear in every exercise. Tap one to hear it.":"Pilih instrumen yang kamu dengar di setiap latihan. Ketuk untuk mendengarnya.","Choose the language of the app.":"Pilih bahasa aplikasi.",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"Pilih detik untuk masing-masing dari empat tombol, dari 1 sampai 30.","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"Pilih detik untuk masing-masing dari empat tombol timer, dari 2 sampai 30.","Choose which one you want to practice.":"Pilih yang ingin kamu latih.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tension dominan: tandai satu atau lebih, dan setiap latihan akan mengambil salah satunya. Jawabannya tetap progresi.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Tension dominan: tandai satu atau lebih. Setiap tension yang ditandai adalah jawaban tersendiri.",
  "Dominant tensions":"Tension dominan",
  "Chords":"Akor","Chords & Intervals":"Akor & Interval","Click":"Klik",
  "Correct! 🎉 Streak":"Benar! 🎉 Rentetan","DAILY GOAL":"TARGET HARIAN","DAILY ROUTINE":"RUTINITAS HARIAN",
@@ -20872,7 +21218,7 @@ vi:{
  "CHOOSE THE PROGRESSION":"CHỌN VÒNG HỢP ÂM","CHOOSE THE SCALE":"CHỌN ÂM GIAI","CLICK SOUND":"TIẾNG CLICK",
  "CORRECT":"ĐÚNG","Choose the instrument you hear in every exercise. Tap one to hear it.":"Chọn nhạc cụ bạn nghe trong mọi bài tập. Chạm để nghe thử.","Choose the language of the app.":"Chọn ngôn ngữ của ứng dụng.",
  "Choose the seconds on each of the four Auto next buttons, from 1 to 30.":"Chọn số giây cho mỗi nút trong bốn nút, từ 1 đến 30.","Choose the seconds on each of the four Timer buttons, from 2 to 30.":"Chọn số giây cho mỗi nút trong bốn nút hẹn giờ, từ 2 đến 30.","Choose which one you want to practice.":"Chọn những cái bạn muốn luyện.",
- "Dominant tensions: mark one or more, and each exercise draws one. The answer stays the progression.":"Tension của hợp âm át: đánh dấu một hoặc nhiều, mỗi bài tập sẽ rút một tension. Đáp án vẫn là vòng hợp âm.",
+ "Dominant tensions: mark one or more. Each marked tension is its own answer.":"Tension của hợp âm át: đánh dấu một hoặc nhiều. Mỗi tension được đánh dấu là một đáp án riêng.",
  "Dominant tensions":"Tension của hợp âm át",
  "Chords":"Hợp âm","Chords & Intervals":"Hợp âm & quãng","Click":"Tiếng click",
  "Correct! 🎉 Streak":"Đúng! 🎉 Chuỗi","DAILY GOAL":"MỤC TIÊU NGÀY","DAILY ROUTINE":"THÓI QUEN HẰNG NGÀY",
@@ -21021,6 +21367,7 @@ var creditsDragged=scrollGuard($("creditsToggle"));
 $("creditsToggle").onclick=function(){
  if(creditsDragged())return;
  clickSound();haptic(false);
+ analyticsEvent("button-credits");
  var open=$("creditsPanel").classList.toggle("open");
  $("creditsToggle").setAttribute("aria-expanded",open);
 };
@@ -21028,6 +21375,7 @@ var langToggleDragged=scrollGuard($("langToggle"));
 $("langToggle").onclick=function(){
  if(langToggleDragged())return;
  clickSound();haptic(false);
+ analyticsEvent("button-language-toggle");
  var open=$("langPanel").classList.toggle("open");
  $("langToggle").setAttribute("aria-expanded",open);
 };
@@ -21043,6 +21391,7 @@ Array.prototype.forEach.call(document.querySelectorAll("#langSeg button"),functi
   $("langPanel").classList.remove("open");
   $("langToggle").setAttribute("aria-expanded","false");
   if(state.lang===b.dataset.lang){renderSheet();return;}
+  analyticsEvent("button-language-"+b.dataset.lang);
   state.lang=b.dataset.lang;savePrefs();
   applyLanguage();
  };
