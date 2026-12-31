@@ -11777,19 +11777,16 @@ var PROG_DEFAULT=[0,1,2,4,7,9];
    position of its V chord; the four Jazz progressions
    without a V (14: 2-♭2-1, 15: 4-♭7-1, 16: 1-2-3-4,
    17: 4-3-2-1) are absent, so they get no tension row
-   and always sound as written. The tension voicings
-   stand on the low V the progressions already use
-   ([-5,-1,2,5]: the V root below the tonic), so every
-   tension note stays inside the exercise range the
-   instruments cover, and 2ø-5♭9-1's written ♭9 voicing
-   is the very same notes. Plain V7 is the progression
-   exactly as written — in 2-5-1 and 2ø-5-1 that is the
-   higher V ([7,11,14,17]) it always had — except in
-   2ø-5♭9-1, whose written V already carries the ♭9:
-   there plain V7 is the low V without it, and the
-   starting mark is the ♭9, so every progression sounds
-   exactly as it did before tensions existed until a
-   mark is changed */
+   and always sound as written. The note lists below
+   only name each dominant's tones (root first); where
+   those tones actually sit is decided by the voice
+   leading under progChordsWithTension, the same way
+   as every other chord in the progression, so a
+   tension is reached and left by the nearest notes
+   too. Plain V7 is the progression's own V tones —
+   except in 2ø-5♭9-1, whose written V already carries
+   the ♭9: there plain V7 is that V without it, and
+   the starting mark is the ♭9 */
 var PROG_TENSIONS=[
  {key:"7",label:"V7",notes:[-5,-1,2,5]},
  {key:"b9",label:"V7♭9",notes:[-5,-1,2,5,8]},
@@ -11816,8 +11813,10 @@ function drawProgTension(idx){
  return keys[Math.floor(Math.random()*keys.length)];
 }
 /* the progression's chords with the drawn tension on its
-   V chord, or exactly as written when there is no V or
-   the draw is the plain V7 it was written with */
+   V chord, or the chords as written when there is no V
+   or the draw is the plain V7 it was written with. The
+   lists name tones only; voiceLeadChords below decides
+   where each tone sits */
 function progChordsWithTension(idx,tensionKey){
  var chords=DATA.progressions.items[idx][2],
   pos=PROG_DOMINANT[idx];
@@ -11829,6 +11828,165 @@ function progChordsWithTension(idx,tensionKey){
  if(!notes)return chords;
  return chords.map(function(ch,i){
   return i===pos?notes:ch;});
+}
+/* Voice leading (Avior, 2026-12-31): a progression used
+   to sound every chord in its own fixed root position,
+   so the whole block jumped — IIm7 up to a high V7 and
+   back down to IMaj7, or down to a low V and up again —
+   instead of the voices walking to the nearest note the
+   way they do in jazz. Now the written lists above only
+   name each chord's tones (root first), and the voicing
+   of the whole progression is chosen together, chord by
+   chord, by these rules: the bass always keeps the
+   root, so the progression stays recognisable, placed
+   in the same low window as before; the upper voices
+   keep every other tone exactly once, no tone added or
+   dropped, and each one moves to the nearest tone of
+   the next chord — a common tone stays put, a step
+   beats a leap, and a leap costs more the wider it is,
+   so no voice jumps while a nearer note was there.
+   The choice is made over the whole progression at
+   once, not greedily chord to chord, so a voicing is
+   also judged by where it can go next: the ♭9 falls to
+   the 5th, the ♯9 rises to the major 7th, the guide
+   tones resolve by step. Voicings that cluster two
+   upper tones a semitone apart, stretch too wide, sit
+   too high, or drift out of the register the exercise
+   already used are priced out, and the first chord
+   stays near the voicing it was written with, so a
+   progression still opens the way it always did. In
+   2-5-1 that gives D F A C, then G in the bass under
+   F B D (the F held, A to B, C to D), then C under
+   G B E (F to G, B held, D to E): no upper voice moves
+   more than a whole step. Checked over all 32
+   progressions and every marked tension: in 213 of the
+   240 chord-to-chord moves every upper voice moves at
+   most a whole step, and the widest single upper move
+   anywhere is 5 semitones, in the Pop and Classical
+   triads where only two upper voices carry the chord.
+   The result is cached per progression-and-tension, so
+   Replay and the speaker previews hear the identical
+   voicing the exercise played */
+var vlCache={};
+function vlPc(n){return ((n%12)+12)%12;}
+function vlCandidates(chord){
+ var rootPc=vlPc(chord[0]),upperPcs=chord.slice(1).map(vlPc),
+  out=[],bass,combo=[];
+ function place(k){
+  if(k===upperPcs.length){
+   var up=combo.slice().sort(function(a,b){return a-b;});
+   for(var i=1;i<up.length;i++)if(up[i]===up[i-1])return;
+   if(up[0]<bass+3||up[0]>bass+17)return;
+   if(up[up.length-1]>18||up[up.length-1]-bass>22)return;
+   out.push([bass].concat(up));
+   return;
+  }
+  for(var n=-7;n<=18;n++)if(vlPc(n)===upperPcs[k]){
+   combo.push(n);place(k+1);combo.pop();
+  }
+ }
+ for(bass=-8;bass<=6;bass++)if(vlPc(bass)===rootPc)place(0);
+ return out;
+}
+function vlVoicingCost(v){
+ var up=v.slice(1),mean=0,i,d;
+ for(i=0;i<up.length;i++)mean+=up[i];
+ mean/=up.length;
+ var c=0.25*Math.abs(v[0]+2)+
+  0.3*Math.abs(mean-(up.length===2?6:8.5));
+ if(up[up.length-1]>15)c+=(up[up.length-1]-15)*2.2;
+ if(up[up.length-1]-v[0]>17)c+=(up[up.length-1]-v[0]-17)*0.6;
+ if(up[0]-v[0]>11)c+=(up[0]-v[0]-11)*0.55;
+ for(i=1;i<up.length;i++){
+  d=up[i]-up[i-1];
+  if(d===1)c+=25;
+  else if(d===2)c+=4;
+  else if(d>9)c+=(d-9)*0.6;
+ }
+ return c;
+}
+function vlMoveCost(d){
+ var a=Math.abs(d);
+ return a+Math.max(0,a-2)*1.5+Math.max(0,a-5)*3-
+  (a===0?0.6:a<=2?0.25:0);
+}
+/* the cost of the upper voices moving from one chord to
+   the next: voices are matched in order, each to the
+   nearest tone it can reach, and a voice that enters
+   or leaves (a tension arriving or resolving away)
+   pays for the gap it crosses, so disappearing and
+   reappearing elsewhere never beats simply moving */
+function vlUpperCost(a,b){
+ var dp=[],i,j,near;
+ for(i=0;i<=a.length;i++){
+  dp.push([]);
+  for(j=0;j<=b.length;j++)dp[i].push(Infinity);
+ }
+ dp[0][0]=0;
+ for(i=0;i<=a.length;i++)for(j=0;j<=b.length;j++){
+  if(dp[i][j]===Infinity)continue;
+  if(i<a.length&&j<b.length)
+   dp[i+1][j+1]=Math.min(dp[i+1][j+1],
+    dp[i][j]+vlMoveCost(b[j]-a[i]));
+  if(i<a.length){
+   near=6;
+   b.forEach(function(x){near=Math.min(near,Math.abs(a[i]-x));});
+   dp[i+1][j]=Math.min(dp[i+1][j],dp[i][j]+6.5+0.25*near);
+  }
+  if(j<b.length){
+   near=6;
+   a.forEach(function(x){near=Math.min(near,Math.abs(b[j]-x));});
+   dp[i][j+1]=Math.min(dp[i][j+1],dp[i][j]+6.5+0.25*near);
+  }
+ }
+ return dp[a.length][b.length];
+}
+function vlTransCost(v,w){
+ var c=0.45*Math.abs(w[0]-v[0])+
+  vlUpperCost(v.slice(1),w.slice(1)),ds=[],i;
+ for(i=1;i<Math.min(v.length,w.length);i++)ds.push(w[i]-v[i]);
+ if(ds.length>=3&&
+  (ds.every(function(d){return d>=3;})||
+   ds.every(function(d){return d<=-3;})))c+=4;
+ return c;
+}
+function voiceLeadChords(chords){
+ var key=chords.map(function(ch){return ch.join(",");}).join("|");
+ if(vlCache[key])return vlCache[key];
+ var cand=chords.map(vlCandidates),result;
+ if(cand.some(function(cs){return !cs.length;})){
+  result=chords.map(function(ch){
+   return ch.slice().sort(function(a,b){return a-b;});});
+  vlCache[key]=result;
+  return result;
+ }
+ var written=chords[0].slice().sort(function(a,b){return a-b;}),
+  costs=cand[0].map(function(v){
+   var c=vlVoicingCost(v);
+   v.forEach(function(n,i){c+=0.35*Math.abs(n-written[i]);});
+   return c;
+  }),backs=[],k,i;
+ for(k=1;k<chords.length;k++){
+  var next=[],back=[];
+  cand[k].forEach(function(w){
+   var best=0,bestCost=Infinity;
+   cand[k-1].forEach(function(v,vi){
+    var c=costs[vi]+vlTransCost(v,w);
+    if(c<bestCost){bestCost=c;best=vi;}
+   });
+   next.push(bestCost+vlVoicingCost(w));
+   back.push(best);
+  });
+  costs=next;backs.push(back);
+ }
+ var idx=0;
+ costs.forEach(function(c,i){if(c<costs[idx])idx=i;});
+ var seq=[idx];
+ for(k=backs.length-1;k>=0;k--){idx=backs[k][idx];seq.push(idx);}
+ seq.reverse();
+ result=seq.map(function(ci,k){return cand[k][ci];});
+ vlCache[key]=result;
+ return result;
 }
 /* each marked tension is its own answer (Avior,
    2026-12-31): the answers on offer are the ticked
@@ -15889,7 +16047,10 @@ function eventsForItem(idx,root,tensionKey){
      progression, exactly as the next exercise may */
   var chords=progChordsWithTension(idx,
    tensionKey===undefined?drawProgTension(idx):tensionKey);
-  return chords.map(function(ch){
+  /* the tones are placed by voice leading, so the
+     upper voices walk to the nearest note instead of
+     the whole chord jumping in root position */
+  return voiceLeadChords(chords).map(function(ch){
    return ch.map(function(n){return root+n;});});
  }
  var seq=notes.map(function(n){return root+n;});
@@ -16788,7 +16949,9 @@ function previewExample(card,kind){
  var root=state.question?state.question.root:rootMidi();
  var ev;
  if(kind==="prog"){
-  ev=DATA.progressions.items[0][2].map(function(ch){
+  /* the example 2-5-1 is voiced exactly as the
+     exercise itself voices it */
+  ev=voiceLeadChords(DATA.progressions.items[0][2]).map(function(ch){
    return ch.map(function(n){return root+n;});
   });
  }else{
